@@ -2575,6 +2575,7 @@ const LiveHood = ({
               });
             }
           }
+        }
           if (
             statuslevel.label == 'APPROVED' ||
             statuslevel.label == 'PENDING' ||
@@ -2981,9 +2982,7 @@ const LiveHood = ({
           setIsLoading(false);
         }
       }, 3000);
-    } catch (error) {
-      console.error('Error in handleRegionChangeComplete:', error);
-    }
+    
   };
   const handleIOTId = useCallback(async text => {
     try {
