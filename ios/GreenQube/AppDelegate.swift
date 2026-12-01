@@ -9,7 +9,7 @@ class AppDelegate: RCTAppDelegate {
   override func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
     
     // GMSServices.provideAPIKey("AIzaSyCw8BW8Zb3DYtanHde65VY-lZfdrCIyFGw")AIzaSyDLPn54jk7Go1VlppBC7MlwlRoqURjqVSA
-    GMSServices.provideAPIKey("AIzaSyDLPn54jk7Go1VlppBC7MlwlRoqURjqVSA")
+    GMSServices.provideAPIKey("AIzaSyD8j5oEi33D7TLEhMmawFwlHDb9hH-daLM")
     self.moduleName = "GreenQube"
     self.dependencyProvider = RCTAppDependencyProvider()
     self.automaticallyLoadReactNativeWindow = false

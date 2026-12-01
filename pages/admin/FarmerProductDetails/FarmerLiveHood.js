@@ -294,7 +294,7 @@ const FarmerLiveHood = ({
     const [riceStubble, setRiceStubble] = useState([]);
     const [doStraw, setDoStraw] = useState([]);
     const [removedStraw, setRemovedStraw] = useState([]);
-  
+  const [submitEnable, setSubmitEnable] = useState(true);
     ////////////////////////////
 
   // const [allItems, setAllItems] = useState([]);
@@ -852,6 +852,7 @@ const FarmerLiveHood = ({
   const handleHarvested = async data => {
     setHarvested(data);
     setEdit('');
+    setSubmitEnable(true);
     if (data === 'same produce') {
       setFarmerData({
         ...farmerData,
@@ -2176,6 +2177,7 @@ const FarmerLiveHood = ({
               if (new Date() < new Date(data.harvesting_date) != true) {
                 setModalVisible(true);
                 setOutofRange(false);
+                setSubmitEnable(false);
               } else {
                 setEdit(true);
               }
@@ -3711,7 +3713,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
           )}
         </View>
       </ScrollView>
-      {selectedTab === 'CROP' && (
+      {selectedTab === 'CROP' && submitEnable == true && (
         <ButtonForm
           label={t('submit')}
           onPress={() => handleUserListUpdate()}

@@ -19,7 +19,8 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
 // Replace with your actual API key
-const GOOGLE_API_KEY = 'AIzaSyCw8BW8Zb3DYtanHde65VY-lZfdrCIyFGw';
+// const GOOGLE_API_KEY = 'AIzaSyCw8BW8Zb3DYtanHde65VY-lZfdrCIyFGw';
+const GOOGLE_API_KEY = 'AIzaSyD8j5oEi33D7TLEhMmawFwlHDb9hH-daLM';
 
 // Enhanced Colors and Fonts
 const Colors = {

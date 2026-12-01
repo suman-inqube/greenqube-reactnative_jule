@@ -365,7 +365,7 @@ const UserCreateContextProvider = props => {
           co_farmer,
           offline_mode,
           // __DEV__ 0
-          ai_camera_pipe_image: 0,
+          ai_camera_pipe_image,
           ai_camera_id_proof,
         });
         const dataArrayName = farmer_response?.data?.data?.rows.map(data => ({
