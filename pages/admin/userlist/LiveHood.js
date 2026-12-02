@@ -174,6 +174,7 @@ const LiveHood = ({
     crop_cycl_start_date: '',
     plotRejectComment: dataProps?.plot_status_comment,
   });
+  const [submitEnable, setSubmitEnable] = useState(true);
   const emptyLandDoc = () => ({
     uri: '',
     name: '',
@@ -1016,6 +1017,7 @@ const LiveHood = ({
                 if (new Date() < new Date(data.harvesting_date) != true) {
                   setModalVisible(true);
                   setOutofRange(false);
+                  setSubmitEnable(false);
                 } else {
                   setEdit(true);
                 }
@@ -1132,10 +1134,6 @@ const LiveHood = ({
 
                 fetchAndGroupPestDetails(dataProps?.plot_crops[0]?.cu_rel_id);
               } else {
-                console.log(
-                  'hisdata11--',
-                  JSON.stringify(data),
-                );
                 setFarmerData(prev => ({
                   ...prev,
                   createdBy: user_id,
@@ -1543,6 +1541,7 @@ const LiveHood = ({
   const handleHarvested = async data => {
     setHarvested(data);
     setEdit('');
+    setSubmitEnable(true);
     if (data === 'same produce') {
       setFarmerData(prev => ({
         ...prev,
@@ -4168,7 +4167,7 @@ const LiveHood = ({
             onPress={() => setSelectedTab('CROP')}
           />
         )}
-        {selectedTab === 'CROP' && (
+        {selectedTab === 'CROP' && submitEnable == true && (
           <ButtonForm
             label={t('submit')}
             onPress={() => handleUserListUpdate()}
