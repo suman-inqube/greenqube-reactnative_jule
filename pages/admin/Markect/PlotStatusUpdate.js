@@ -58,7 +58,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { getActionsMapView } from '../../utils/options';
 import FloatingActionButton from '../../Components/FloatingActionButton';
 import { ROUTES } from '../../utils/Routes';
-import { axiosGet, axiosPost, axiosPut } from '../../utils/api';
+import { axiosGet, axiosPost, axiosPut, axiosDelete } from '../../utils/api';
 import { goBack } from '../../utils/NavigationUtils';
 import { getHighAccuracyLocation } from '../../utils/getHighAccuracyLocation';
 import CoFarmer from '../../Components/CoFarmer';
@@ -245,6 +245,25 @@ const PlotStatusUpdate = () => {
 
     return Object.values(grouped);
   };
+  const runWithConcurrencyLimit = async (tasks, limit = 3) => {
+    const results = new Array(tasks.length);
+    let nextIndex = 0;
+
+    const worker = async () => {
+      while (nextIndex < tasks.length) {
+        const currentIndex = nextIndex++;
+        results[currentIndex] = await tasks[currentIndex]();
+      }
+    };
+
+    const workers = Array.from(
+      { length: Math.min(limit, tasks.length) },
+      () => worker()
+    );
+
+    await Promise.all(workers);
+    return results;
+  };
   const onPageLoad = async () => {
     try {
       // console.log('par==', JSON.stringify(route.params));
@@ -264,96 +283,49 @@ const PlotStatusUpdate = () => {
         },
       };
       const [
-        nearestLatLong_res,
-        UnitConversonToDefault_res,
+        unitConversion_res,
         plotSiteUserLandDetails_res,
-        LandUnitArea_res,
-        LandUnitsquare_metre_res,
-        productSeasonresRes,
-        getPlotDoc,
-      ] = await Promise.all([
-        axiosPost(
-          ROUTES.POST.NEAREST_LATLONG,
-          {
-            latitude: lat,
-            longitude: lon,
-            distance: 200,
-            data_limit: 100,
-          },
-          token,
-          false,
-          {
-            information: `${dbname},${lan_id}`,
-          },
-        ),
-
-        // nearestLatLong(dbname, lan_id, token, lat, lon),
-
-        axiosGet(ROUTES.GET.UNIT_CONVERSION_DEFAULT({}), token, {
-          information: `${dbname},${lan_id}`,
-        }),
-        // UnitConversonToDefault(dbname, lan_id, token),
-
-        axiosGet(
-          ROUTES.GET.PLOT_SIDE_USER_LAND_DETAILS({
-            farmeruserID: farmer_data.user_id,
-          }),
-          token,
-          { information: `${dbname},${lan_id}` },
-        ),
-        // PlotSiteUserLandDetails(dbname, lan_id, token, farmer_data.user_id),
-
-        axiosGet(ROUTES.GET.LAND_UNIT_AREA({}), token, {
-          information: `${dbname},${lan_id}`,
-          'Content-Type': 'multipart/form-data',
-        }),
-        // LandUnitArea(dbname, lan_id, token),
-
-        axiosGet(ROUTES.GET.LAND_UNIT_SQUARE({}), token, {
-          information: `${dbname},${lan_id}`,
-          'Content-Type': 'multipart/form-data',
-        }),
-        // LandUnitsquare_metre(dbname, lan_id, token),
-
-        // ProductionSeasonAndApi(dbname, lan_id, ''),
-        // livelihoodCropAndPlotDetailsAPI(dbname, lan_id, farmeruserID, dataProps?.rel_id),
-
-        axiosGet(
-          ROUTES.GET.GET_PLOT_DOC({
-            plotId: rel_id,
-          }),
-          token,
-          {
-            information: `${dbname},${lan_id},${farmer_data.user_id}`,
-          },
-        ),
-        // getPlotDocAPI(dbname, lan_id, token, farmer_data.user_id, rel_id),
-        terraintype_resAPI(dbname, lan_id, 'terrain_type'),
-        soilType_resAPI(dbname, lan_id, 'soil_type'),
-        landType_resAPI(dbname, lan_id, 'land_type'),
-        landunit_resAPI(axiosConfig),
-        produceVarietyAPI(dbname, lan_id),
-
-        axiosGet(ROUTES.GET.PRODUCTION_PROCESS({}), '', {
-          information: `${dbname},${lan_id}`,
-        }),
-        // productionProcessAPI(dbname, lan_id),
-
-        // axiosPost(
-        //   ROUTES.POST.NEAREST_LATLONG,
-        //   {
-        //     latitude: lat,
-        //     longitude: lon,
-        //     distance: 200,
-        //     data_limit: 100,
-        //   },
-        //   token,
-        //   false,
-        //   {
-        //     information: `${dbname},${lan_id}`,
-        //   },
-        // ),
-      ]);
+        landUnitArea_res,
+        landUnitSquare_res,
+        plotDoc_res,
+        terrainType_res,
+        soilType_res,
+        landType_res,
+        landUnit_res,
+        produceVariety_res,
+        productionProcess_res,
+      ] = await runWithConcurrencyLimit(
+        [
+          () =>
+            axiosGet(ROUTES.GET.UNIT_CONVERSION_DEFAULT({}), token, {
+              information: `${dbname},${lan_id}`,
+            }),
+          () =>
+            axiosGet(
+              ROUTES.GET.PLOT_SIDE_USER_LAND_DETAILS({ farmeruserID }),
+              token,
+              { information: `${dbname},${lan_id}` },
+            ),
+          () =>
+            axiosGet(ROUTES.GET.LAND_UNIT_AREA({}), token, {
+              information: `${dbname},${lan_id}`,
+              'Content-Type': 'multipart/form-data',
+            }),
+          () =>
+            axiosGet(ROUTES.GET.LAND_UNIT_SQUARE({}), token, {
+              information: `${dbname},${lan_id}`,
+              'Content-Type': 'multipart/form-data',
+            }),
+          () => getPlotDocAPI(dbname, lan_id, token, farmeruserID, dataProps?.rel_id),
+          () => terraintype_resAPI(dbname, lan_id, 'terrain_type'),
+          () => soilType_resAPI(dbname, lan_id, 'soil_type'),
+          () => landType_resAPI(dbname, lan_id, 'land_type'),
+          () => landunit_resAPI(axiosConfig),
+          () => produceVarietyAPI(dbname, lan_id),
+          () => productionProcessAPI(dbname, lan_id),
+        ],
+        2, // Never more than 2 in flight at once
+      );
       setreferencelatLong({ latitude: lat, longitude: lon });
       if (nearestLatLong_res?.status == 200) {
         if (nearestLatLong_res.data.data.length > 0) {
@@ -727,7 +699,7 @@ const PlotStatusUpdate = () => {
           imageType: 'address',
           file_path: filterLandUserImgsAddress?.[0]?.file_path || '',
           file_id: filterLandUserImgsAddress?.[0]?.file_id || '',
-          id: filterLandUserImgsAddress?.[0]?.file_id || '',
+          // id: filterLandUserImgsAddress?.[0]?.file_id || '',
         },
         {
           uri: filterLandUserImgsIdentity?.[0]?.file_path || '',
@@ -737,7 +709,7 @@ const PlotStatusUpdate = () => {
           imageType: 'identity',
           file_path: filterLandUserImgsIdentity?.[0]?.file_path || '',
           file_id: filterLandUserImgsIdentity?.[0]?.file_id || '',
-          id: filterLandUserImgsIdentity?.[0]?.file_id || '',
+          // id: filterLandUserImgsIdentity?.[0]?.file_id || '',
         },
       ]);
     }
@@ -748,10 +720,10 @@ const PlotStatusUpdate = () => {
       plotSiteUserLandDetails_res.data.data.map((dataLandDetails, index) => {
         if (dataLandDetails?.rel_id == findData.value) {
           if (
-            dataLandDetails?.status_level == 'APPROVED' ||
-            dataLandDetails?.status_level == 'CARBON_DOCUMENTS_SUBMITTED' ||
-            dataLandDetails?.status_level == 'CARBON_DOCUMENTS_APPROVED' ||
-            dataLandDetails?.status_level == 'CARBON_DOCUMENTS_REJECTED'
+            dataLandDetails?.plot_status == 'APPROVED' ||
+            dataLandDetails?.plot_status == 'CARBON_DOCUMENTS_SUBMITTED' ||
+            dataLandDetails?.plot_status == 'CARBON_DOCUMENTS_APPROVED' ||
+            dataLandDetails?.plot_status == 'CARBON_DOCUMENTS_REJECTED'
           ) {
             Alert.alert(
               t('note'),
@@ -1805,7 +1777,6 @@ const PlotStatusUpdate = () => {
           if (cusCropCyclStartDate) {
             dataToSend.crop_cycl_start_date = cusCropCyclStartDate;
           }
-          let save_data = qs.stringify(dataToSend);
           let updateLandCropdetails_res = {};
           updateLandCropdetails_res = await axiosPut(
             ROUTES.PUT.UPDATE_LAND_CROP_DETAILS({
@@ -1822,18 +1793,16 @@ const PlotStatusUpdate = () => {
             addressProof.map((data, index) => {
               if (data.name != '' && data.id == '') {
                 formDataPlotImg.append('plot_image', data);
+                ADD_PLOTI_MGS_API_CALL = true;
               }
               if (data.uri != "") {
-                ADD_PLOTI_MGS_API_CALL = true;
+                // ADD_PLOTI_MGS_API_CALL = true;
               }
             });
             formDataPlotImg.append('rel_id', plotId);
             formDataPlotImg.append('user_id', farmer_data.user_id);
-            const [deletePlotImageAPIRes, addPlotImageAPIRes] = await Promise.all([
-              isOnline
-                ? deletePlotImageAPI(dbname, lan_id, token, formDataDelete)
-                : Promise.resolve(null),
-              ADD_PLOTI_MGS_API_CALL ? axiosPost(
+            if (ADD_PLOTI_MGS_API_CALL == true) {
+              const addPlotImageAPIRes = await axiosPost(
                 ROUTES.POST.ADD_PLOTI_MGS,
                 formDataPlotImg,
                 token,
@@ -1841,75 +1810,84 @@ const PlotStatusUpdate = () => {
                 {
                   information: `${dbname},${lan_id},${farmer_data.user_id}`,
                 },
-              ) : Promise.resolve(null),
-              // addPlotImageAPI(
-              //   dbname,
-              //   lan_id,
-              //   token,
-              //   farmer_data.user_id,
-              //   formDataPlotImg,
-              // ),
-            ]);
-            if (addPlotImageAPIRes?.data?.error?.errorCode == 400) {
-              Alert.alert(
-                'File',
-                addPlotImageAPIRes.data?.error?.errorMessage,
-                [{ text: 'OK', onPress: () => console.log(area) }],
-                { cancelable: false },
-              );
-              setIsLoading(false);
-              return;
+              )
+              if (addPlotImageAPIRes?.data?.error?.errorCode == 400) {
+                Alert.alert(
+                  'File',
+                  addPlotImageAPIRes.data?.error?.errorMessage,
+                  [{ text: 'OK', onPress: () => console.log(area) }],
+                  { cancelable: false },
+                );
+                setIsLoading(false);
+                return;
+              }
             }
-
             if (statuslevel.label == 'REJECTED' || statuslevel.label == 'PENDING') {
               const formdatauploadFarmerIdAdd = new FormData();
-              if (identityProofIdentityPropf[0]?.uri != '') {
-                const { uri, type, name } = identityProofIdentityPropf[0];
+
+              const addressDoc = identityProofIdentityPropf?.[0];
+              const identityDoc = identityProofIdentityPropf?.[1];
+
+              let isImageExist = false;
+              // Farmer Address Image
+              if (addressDoc?.uri!="" && addressDoc?.id == '') {
+                const { uri, type, name } = addressDoc;
+
                 formdatauploadFarmerIdAdd.append('farmer_address', {
                   uri,
                   type,
                   name,
                 });
+
+                isImageExist = true;
               }
-              if (identityProofIdentityPropf[1]?.id == '') {
-                const { uri, type, name } = identityProofIdentityPropf[1];
+
+              // Farmer Identity Image
+              if (identityDoc?.uri!=="" && identityDoc?.id == '') {
+                const { uri, type, name } = identityDoc;
+
                 formdatauploadFarmerIdAdd.append('farmer_identity', {
                   uri,
                   type,
                   name,
                 });
-              }
-              formdatauploadFarmerIdAdd.append('rel_id', farmerData.land_rel_id);
-              formdatauploadFarmerIdAdd.append('user_id', farmer_data.user_id);
 
-              // const resOocUpdate = await axiosPut(
-              //   ROUTES.PUT.UPLOAD_FARMER_ID_ADD,
-              //   formdatauploadFarmerIdAdd,
-              //   token,
-              //   false,
-              //   {
-              //     information: `${dbname},${lan_id},${farmer_data.user_id}`,
-              //       'Content-Type': 'multipart/form-data',
-              //   },
-              // );
-              const resOocUpdate = await uploadFarmerIdAdd(
-                dbname,
-                lan_id,
-                farmer_data.user_id,
-                token,
-                formdatauploadFarmerIdAdd,
-              );
-              if (resOocUpdate?.status == 200) {
-                Toast.show({
-                  text: 'hoyeche',
-                  ...AlertMesg[0],
-                });
+                isImageExist = true;
               }
-              if (resOocUpdate?.status != 200) {
-                Toast.show({
-                  text: resOocUpdate?.data?.error?.errorMessage,
-                  ...AlertMesg[0],
-                });
+
+              // API call only if image exists
+              if (isImageExist) {
+                formdatauploadFarmerIdAdd.append(
+                  'rel_id',
+                  farmerData.land_rel_id,
+                );
+
+                formdatauploadFarmerIdAdd.append(
+                  'user_id',
+                  farmer_data.user_id,
+                );
+
+                const resOocUpdate = await uploadFarmerIdAdd(
+                  dbname,
+                  lan_id,
+                  farmer_data.user_id,
+                  token,
+                  formdatauploadFarmerIdAdd,
+                );
+
+                if (resOocUpdate?.status === 200) {
+                  Toast.show({
+                    text: 'Successfully uploaded',
+                    ...AlertMesg[0],
+                  });
+                } else {
+                  Toast.show({
+                    text:
+                      resOocUpdate?.data?.error?.errorMessage ||
+                      'Farmer document upload failed',
+                    ...AlertMesg[0],
+                  });
+                }
               }
             }
             if (
@@ -1933,16 +1911,6 @@ const PlotStatusUpdate = () => {
               ) {
                 formdataCarbon.append('signature', signature);
               }
-              // const carbonRes = await axiosPost(
-              //   ROUTES.POST.UP_CARBON_AGR_DOC,
-              //   formdataCarbon,
-              //   token,
-              //   false,
-              //   {
-              //     information: `${dbname},${lan_id},${farmer_data.user_id}`,
-              //   },
-              // );
-
               uploadCarbonAgrDocs(
                 dbname,
                 lan_id,
@@ -1968,24 +1936,14 @@ const PlotStatusUpdate = () => {
         }
       }
     } catch (e) {
-      console.error('Error in handleUserListUpdate', e);
+      Toast.show({
+        text: `${e?.data?.error?.errorMessage}`,
+        ...AlertMesg[0],
+      });
+      console.error('Error in handleUserListUpdate', e.data.error.errorMessage);
     }
   };
-  const handleUserData = async () => {
-    setOutofRange(false);
-    setAddPlot(true);
-    //basude stop
-    setstatuslevel({ label: '', value: '' });
-    setUserData('addUserData');
-    setPlotEdit(true);
-    setPolygons(nearPolSet);
-    setEdit('');
-    RemoveFarmerData();
-    removesetLocation();
-    setPreviousPlotLatlong([]);
-    setArea(0);
-    removesetLocation();
-  };
+
   const handleAddUserData = (name, data) => {
     setfarmerData({ ...farmerData, [`${name}`]: data });
   };
@@ -1996,7 +1954,6 @@ const PlotStatusUpdate = () => {
       ConvertedreportedLandsize: Number(farmerData.unit_value) * Number(data),
     });
   };
-  const HandlerGoBack = () => navigation.navigate('Market');
   // GRQ-1130
   const [polygons, setPolygons] = useState([]);
   const [newPolygon, setNewPolygon] = useState([]);
@@ -2457,6 +2414,33 @@ const PlotStatusUpdate = () => {
       });
     }
   };
+  const handlePhotoDeleted = async (img_id) => {
+    try {
+      setIsLoading(true);
+      if (img_id != "" && img_id != null && img_id != undefined) {
+        const markPhotoDeletedRes = await axiosDelete(
+          ROUTES.DELETE.DEL_PLOT_IMG(),
+          token,
+          {
+            information: `${dbname},${lan_id}`,
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          `file_delete_ids=${img_id?.toString()}`
+        );
+        if (markPhotoDeletedRes?.status === 200) {
+          Toast.show({
+            text: 'Photo deleted successfully',
+            ...{ ...AlertMesg[0], position: 'bottom' },
+          });
+          setPhotoDeletedValue([]);
+        }
+      }
+    } catch (error) {
+      console.error('Error marking photo as deleted:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
   return (
     <FarmerDrawerScreenWrapper1>
       <MyErrorBoundary>
@@ -2530,6 +2514,7 @@ const PlotStatusUpdate = () => {
                     effective_dates={effective_dates}
                     ai_camera_id_proof={dbLanTokUsr?.ai_camera_id_proof}
                     registration={false}
+                       isLoading={isLoading}
                   />
                 </View>
               </View>
@@ -2830,13 +2815,13 @@ const PlotStatusUpdate = () => {
                       InputTextFormEdit={InputTextFormEdit}
                       allowAddMore={true}
                       is_id_proof={identityProofIdentityPropf}
+                      handlePhotoDeleted={handlePhotoDeleted}
                     />
 
                   </>
                 )}
                 {area != 0 && area != null && (
                   <>
-                    {console.log('Calculated Map  AREA:', area)}
                     <InputTextForm
                       label={
                         t('calculated_map_area') +

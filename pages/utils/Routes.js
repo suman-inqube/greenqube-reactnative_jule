@@ -100,7 +100,7 @@ export const ROUTES = {
       from_date = '',
       to_date = '',
     }) =>
-      `inputOutputRoute/listUserActivity_v2/1/${pageNO}/2?type=${carbonType}&user_id=${userID}&agent_id=${supervisorId}&crop_type=&crop_name=&crop_variety=&search_key=${search_key}&sowing_date=${from_date}&harvesting_date=${to_date}`,
+      `inputOutputRoute/listUserActivity_v3/1/${pageNO}/2?type=${carbonType}&user_id=${userID}&agent_id=${supervisorId}&crop_type=&crop_name=&crop_variety=&search_key=${search_key}&sowing_date=${from_date}&harvesting_date=${to_date}`,
 
     QUESTION_ROUTE: ({
       pageNo = 1,
@@ -121,7 +121,7 @@ export const ROUTES = {
     }) =>
       `inputOutputRoute/list/1/0/2?&farmer_id=${farmer_id}&transaction_type=2&from_date=${from_date}&to_date=${to_date}&agent_id=${agent_id}&farmer_mobile=${farmer_mobile}`,
     AGENT_ROUTE: ({ page = 1, search_key = '', seasonId = '' }) =>
-      `agentRoute/onlyFarmerList_e/1/${page}/2?search_key=${search_key}&season_fid=${seasonId}`,
+      `agentRoute/onlyFarmerList_em/1/${page}/2?search_key=${search_key}&season_fid=${seasonId}`,
     Fenced_Rejected_Plot_List: ({
       page,
       status_level,
@@ -176,7 +176,7 @@ export const ROUTES = {
     }) =>
       `settingsRoute/activitySchedule?type=${type}&plot_id=${plotId}&crop_name=${cropId}&cu_rel_fid=${cu_rel_id}`,
     ACTIVITY_INFO: ({ cropType = '', cropName = '', actTypeID = '' }) =>
-      `inputOutputRoute/listActivity/1/0/1?crop_type=${cropType}&crop_name=${cropName}&act_type_id=${actTypeID}`,
+      `inputOutputRoute/listActivity_mob?crop_type=${cropType}&crop_name=${cropName}&act_type_id=${actTypeID}`,
     ACTIVITY_TYPE: () =>
       `categoryRoute/list/1/1/2?categoryType=activity_type_master&search_key=`,
     PRODUCTION_STAGE: ({ languageID = '', cropTypeId = '', cropNameID = '' }) =>
@@ -308,7 +308,7 @@ export const ROUTES = {
     }) => `loanEntityRoute/seqActivities?type=${type}&plot_fid=${plot_fid}&cycle_start_date=${cycle_start_date}&cu_rel_fid=${cu_rel_fid}&season_date_fid=${season_date_fid}`,
     ACTIVITY_TYPE_NON_CARBON: ({ }) => `categoryRoute/list/1/1/2?search_key=&categoryType=activity_type_master`,
     DETAILS_COMPANY: (db_company_id = '') =>
-      `locationRoute/detailsCompany/${db_company_id}`,
+      `locationRoute/detailsCompany_v2/${db_company_id}`,
 
     DEFAULT_CURRENCY: () =>
       `optionRoute/currList/1/0/5?search_key=&is_default=1`,
@@ -401,10 +401,11 @@ export const ROUTES = {
     CHECK_PIPE_COUNT: ({ plot_fid = "", activity_id = "", season_date_fid = "" }) => `loanEntityRoute/checkPipeCount?plot_fid=${plot_fid}&activity_id=${activity_id}&season_date_fid=${season_date_fid}`,
     GET_PHONE_BY_SEASON: ({ seasonSid = '' }) =>
       `loginSignupRoute/newlistuser/1/0/2?search_key=&season_fid=${seasonSid}&userType=2`,
-    AMENDMENT_TYPE: ({categoryType = ''}) =>
+    AMENDMENT_TYPE: ({ categoryType = '' }) =>
       `categoryRoute/listMasterData?search_key=&categoryType=${categoryType}`,
-    ALL_UNIT: ({unit_type = '', sub_type = ''}) =>
+    ALL_UNIT: ({ unit_type = '', sub_type = '' }) =>
       `unitRoute/list/1/0/5?unit_type=${unit_type}&sub_type=${sub_type}`,
+    listMasterData_v2: ({ search_key = '', categoryType = '' }) => `categoryRoute/listMasterData_v2?search_key=${search_key}&field_type=${categoryType}`
   },
 
   PUT: {

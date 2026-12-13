@@ -31,7 +31,7 @@ const instance = axios.create({
   // baseURL: 'http://134.209.155.11:4003/',
   // baseURL: 'http://134.209.155.11:6006/',
   // baseURL: 'https://mygreenqube.com:4003/',
-  timeout: 50000,
+  timeout: 62000,
 });
 
 instance.interceptors.request.use(config => {
@@ -302,17 +302,45 @@ const handleError = async error => {
   };
 };
 
+// export const axiosDelete = async (
+//   url,
+//   token = null,
+//   extraHeaders = {},
+//   abortController = null,
+// ) => {
+//   if (!(await isInternetAvailable()))
+//     return Promise.reject({ status: 0, data: { message: 'No internet' } });
+//   try {
+//     return await instance.delete(url, {
+//       headers: { ...(token && { Authorization: token }), ...extraHeaders },
+//       signal: abortController?.signal,
+//     });
+//   } catch (error) {
+//     throw await handleError(error);
+//   }
+// };
+
 export const axiosDelete = async (
   url,
   token = null,
   extraHeaders = {},
+  data = null,
   abortController = null,
 ) => {
-  if (!(await isInternetAvailable()))
-    return Promise.reject({ status: 0, data: { message: 'No internet' } });
+  if (!(await isInternetAvailable())) {
+    return Promise.reject({
+      status: 0,
+      data: { message: 'No internet' },
+    });
+  }
+  logCurl({ url, method: 'DELETE', extraHeaders, body: data });
   try {
     return await instance.delete(url, {
-      headers: { ...(token && { Authorization: token }), ...extraHeaders },
+      headers: {
+        ...(token && { Authorization: token }),
+        ...extraHeaders,
+      },
+      ...(data !== null && { data }),
       signal: abortController?.signal,
     });
   } catch (error) {

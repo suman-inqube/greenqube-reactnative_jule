@@ -288,7 +288,6 @@ const Dashboard = ({ navigation }) => {
           : [];
 
       // ✅ CHECK IF CARBON HAS DATA
-      console.log('carbonActivities', typeof carbonActivities);
       const hasCarbonActivity =
         carbonActivities.length > 0 &&
         carbonActivities.some(

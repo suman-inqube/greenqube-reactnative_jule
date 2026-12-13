@@ -140,7 +140,7 @@ const UserList = ({ navigation }) => {
     ({ item, index }) => (
       <ModernUserCard
         item={item}
-        isExpanded={state.expandedItem === item.user_id}
+        isExpanded={state.expandedItem === item.id}
         expandedItem={state.expandedItem}
         setState={setState}
         state={state}

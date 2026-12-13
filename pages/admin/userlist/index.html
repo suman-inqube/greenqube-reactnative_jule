@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GreenQube Axios Upload</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 550px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #16834a;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    pre {
+      background: #eee;
+      padding: 15px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>GreenQube Axios Upload</h2>
+
+    <label>Plot Relation ID</label>
+    <input id="rel_id" value="3bfc5084-8d4a-48c9-b9b8-273e5659aac8">
+
+    <label>User ID</label>
+    <input id="user_id" value="b7fab1bf-ea93-4614-b175-f295555b2227">
+
+    <label>Select PDF / Image</label>
+    <input type="file" id="plot_image" accept="image/*,.pdf">
+
+    <button id="uploadBtn" onclick="uploadFile()">
+      Upload File
+    </button>
+
+    <p id="status"></p>
+    <pre id="result">API response...</pre>
+  </div>
+
+  <script>
+    const API_URL =
+      "http://134.209.155.11:4003/landRoute/addPlotImgs";
+
+    const TOKEN = "YOUR_ACCESS_TOKEN";
+
+    const DB_NAME = "birbhum_gs_vpa_64507";
+    const LAN_ID = 1;
+
+    const MAX_SIZE = 1 * 1024 * 1024; // 1 MB
+
+    async function uploadFile() {
+      const file = document.getElementById("plot_image").files[0];
+      const relId = document.getElementById("rel_id").value;
+      const userId = document.getElementById("user_id").value;
+
+      const status = document.getElementById("status");
+      const result = document.getElementById("result");
+      const button = document.getElementById("uploadBtn");
+
+      if (!file) {
+        alert("Please select a file");
+        return;
+      }
+
+      if (file.size > MAX_SIZE) {
+        alert("Maximum file size is 1 MB");
+        return;
+      }
+
+      const formData = new FormData();
+
+      formData.append("rel_id", relId);
+      formData.append("user_id", userId);
+      formData.append("plot_image", file);
+
+      button.disabled = true;
+      status.textContent = "Uploading...";
+
+      try {
+        const response = await axios.post(API_URL, formData, {
+          headers: {
+            Authorization: TOKEN,
+            information: `${DB_NAME},${LAN_ID},${userId}`
+          },
+
+          timeout: 62000,
+
+          // Axios Node.js adapter limit; not reliably enforced in browsers.
+          maxBodyLength: 1 * 1024 * 1024
+        });
+
+        status.textContent = "Upload successful!";
+
+        result.textContent = JSON.stringify(
+          response.data,
+          null,
+          2
+        );
+
+      } catch (error) {
+        status.textContent = "Upload failed!";
+
+        result.textContent = JSON.stringify(
+          error.response?.data || {
+            message: error.message
+          },
+          null,
+          2
+        );
+
+      } finally {
+        button.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

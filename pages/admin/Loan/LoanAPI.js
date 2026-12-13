@@ -88,6 +88,7 @@ console.log({
     return resultJson;
   } catch (error) {
     CrashlyticsRecordError(error.response);
+    console.log('error in getPlotDocAPI api' + error.response);
     return console.log('error in getPlotDocAPI api' + error.response);
   }
 };

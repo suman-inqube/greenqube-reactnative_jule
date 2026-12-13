@@ -1,0 +1,633 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>West Bengal KML Mouza Finder</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f6fa;
+  margin: 0;
+  padding: 20px;
+  color: #263238;
+}
+
+.container {
+  max-width: 1200px;
+  margin: auto;
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px #00000012;
+}
+
+h2 { color: #087b45; }
+
+.upload {
+  padding: 20px;
+  border: 2px dashed #087b45;
+  border-radius: 10px;
+  background: #f5fff8;
+  margin: 20px 0;
+}
+
+button {
+  padding: 11px 17px;
+  border: 0;
+  border-radius: 6px;
+  background: #087b45;
+  color: white;
+  cursor: pointer;
+  margin: 5px;
+}
+
+button:disabled {
+  background: gray;
+  cursor: not-allowed;
+}
+
+input[type=file] {
+  max-width: 100%;
+  padding: 10px;
+}
+
+.status {
+  padding: 12px;
+  margin: 15px 0;
+  background: #eef8f1;
+  border-radius: 6px;
+}
+
+.error { color: #d32f2f; }
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.summary div {
+  background: #eef8f1;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.summary strong {
+  display: block;
+  font-size: 23px;
+  color: #087b45;
+  margin-top: 7px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 950px;
+}
+
+th, td {
+  padding: 11px;
+  border: 1px solid #ddd;
+  text-align: left;
+  font-size: 13px;
+}
+
+th {
+  background: #087b45;
+  color: white;
+}
+
+tr:nth-child(even) { background: #f7faf8; }
+
+.success { color: green; font-weight: bold; }
+.pending { color: #c07800; }
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f1f1f1;
+  padding: 12px;
+  max-height: 350px;
+  overflow: auto;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>West Bengal KML Mouza Finder</h2>
+
+<p>
+Upload your KML file to identify District, Block, Gram Panchayat,
+Mouza and JL Number from every Plot's GPS coordinates.
+</p>
+
+<div class="upload">
+  <h3>Upload KML File</h3>
+  <input type="file" id="kmlFile" accept=".kml,application/vnd.google-earth.kml+xml">
+  <br><br>
+  <button id="processBtn" onclick="processKML()">Upload & Find All Mouza</button>
+  <button onclick="downloadCSV()" id="csvBtn" disabled>Download CSV</button>
+</div>
+
+<div id="status" class="status">Waiting for KML file...</div>
+
+<div class="summary">
+  <div>Total Plots<strong id="total">0</strong></div>
+  <div>Completed<strong id="completed">0</strong></div>
+  <div>Not Found<strong id="notFound">0</strong></div>
+  <div>Unique Mouzas<strong id="unique">0</strong></div>
+</div>
+
+<h3>All Mouza Names</h3>
+<div id="mouzaList">No results yet.</div>
+
+<h3>Plot-wise Results</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+  <th>SL</th>
+  <th>Plot ID</th>
+  <th>Dag No</th>
+  <th>KML JL No</th>
+  <th>Latitude</th>
+  <th>Longitude</th>
+  <th>District</th>
+  <th>Block</th>
+  <th>Gram Panchayat</th>
+  <th>Mouza</th>
+  <th>API JL No</th>
+  <th>Status</th>
+</tr>
+</thead>
+<tbody id="tableBody">
+<tr><td colspan="12">Upload a KML file.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>API Debug Response</h3>
+<pre id="output">Waiting...</pre>
+
+</div>
+
+<script>
+
+// West Bengal Mouza ArcGIS API
+const API_URL =
+'https://nhpgw.wb.gov.in/gisserver/rest/services/WUA/mouza_realted_tables_new/FeatureServer/3/query';
+
+let results = [];
+
+// KML namespace
+const KML_NS = 'http://www.opengis.net/kml/2.2';
+
+function getText(parent, tag) {
+  return parent.getElementsByTagNameNS(KML_NS, tag)[0]
+    ?.textContent?.trim() || '';
+}
+
+// Extract KML SimpleData
+function getSimpleData(placemark, field) {
+  const nodes = placemark.getElementsByTagNameNS(KML_NS, 'SimpleData');
+
+  for (const node of nodes) {
+    if (node.getAttribute('name') === field) {
+      return node.textContent.trim();
+    }
+  }
+
+  return '';
+}
+
+// Extract information from description
+function getDescriptionValue(description, label) {
+  const regex = new RegExp(
+    '(?:^|\\n)\\s*' + label + '\\s*:\\s*([^\\r\\n]*)',
+    'i'
+  );
+
+  return description.match(regex)?.[1]?.trim() || '';
+}
+
+// Get polygon coordinates
+function getPolygonCoordinates(placemark) {
+
+  const polygons = placemark.getElementsByTagNameNS(
+    KML_NS,
+    'Polygon'
+  );
+
+  if (!polygons.length) return [];
+
+  const rings = polygons[0].getElementsByTagNameNS(
+    KML_NS,
+    'outerBoundaryIs'
+  );
+
+  if (!rings.length) return [];
+
+  const coordinateNode = rings[0].getElementsByTagNameNS(
+    KML_NS,
+    'coordinates'
+  )[0];
+
+  if (!coordinateNode) return [];
+
+  return coordinateNode.textContent.trim()
+    .split(/\s+/)
+    .map(value => {
+      const parts = value.split(',').map(Number);
+
+      return {
+        lng: parts[0],
+        lat: parts[1]
+      };
+    })
+    .filter(p =>
+      Number.isFinite(p.lat) &&
+      Number.isFinite(p.lng)
+    );
+}
+
+// Calculate polygon centroid using the shoelace formula
+function getPolygonCentroid(points) {
+
+  if (points.length < 3) {
+    throw new Error('Invalid polygon coordinates');
+  }
+
+  // Ignore duplicate closing point
+  const ring = [...points];
+
+  if (
+    ring[0].lat === ring[ring.length - 1].lat &&
+    ring[0].lng === ring[ring.length - 1].lng
+  ) {
+    ring.pop();
+  }
+
+  let area = 0;
+  let cx = 0;
+  let cy = 0;
+
+  for (let i = 0; i < ring.length; i++) {
+
+    const current = ring[i];
+    const next = ring[(i + 1) % ring.length];
+
+    const cross =
+      current.lng * next.lat -
+      next.lng * current.lat;
+
+    area += cross;
+
+    cx += (current.lng + next.lng) * cross;
+    cy += (current.lat + next.lat) * cross;
+  }
+
+  if (Math.abs(area) < 1e-15) {
+    return {
+      lat: ring.reduce((s, p) => s + p.lat, 0) / ring.length,
+      lng: ring.reduce((s, p) => s + p.lng, 0) / ring.length
+    };
+  }
+
+  return {
+    lng: cx / (3 * area),
+    lat: cy / (3 * area)
+  };
+}
+
+// Convert unsafe values to safe HTML
+function escapeHTML(value) {
+  return String(value ?? 'N/A').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+// Query ArcGIS using latitude and longitude
+async function findMouza(lat, lng) {
+
+  const params = new URLSearchParams({
+    geometry: `${lng},${lat}`,
+    geometryType: 'esriGeometryPoint',
+    inSR: '4326',
+    spatialRel: 'esriSpatialRelIntersects',
+    outFields: 'district,block,mouza,pra_jl_no,grampanchyat',
+    returnGeometry: 'false',
+    outSR: '4326',
+    f: 'json'
+  });
+
+  const response = await fetch(
+    `${API_URL}?${params.toString()}`
+  );
+
+  if (!response.ok) {
+    throw new Error(`ArcGIS HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  if (data.error) {
+    throw new Error(
+      data.error.message || 'ArcGIS API error'
+    );
+  }
+
+  return data.features?.map(feature => feature.attributes) || [];
+}
+
+// Process uploaded KML
+async function processKML() {
+
+  const file = document.getElementById('kmlFile').files[0];
+
+  if (!file) {
+    alert('Please select a KML file.');
+    return;
+  }
+
+  const button = document.getElementById('processBtn');
+
+  button.disabled = true;
+  document.getElementById('csvBtn').disabled = true;
+
+  results = [];
+
+  document.getElementById('tableBody').innerHTML = '';
+  document.getElementById('mouzaList').textContent = 'Searching...';
+
+  try {
+
+    const xmlText = await file.text();
+
+    const xml = new DOMParser().parseFromString(
+      xmlText,
+      'application/xml'
+    );
+
+    if (xml.getElementsByTagName('parsererror').length) {
+      throw new Error('Invalid KML/XML file.');
+    }
+
+    const placemarks = Array.from(
+      xml.getElementsByTagNameNS(KML_NS, 'Placemark')
+    );
+
+    if (!placemarks.length) {
+      throw new Error('No Placemark found in KML.');
+    }
+
+    document.getElementById('total').textContent =
+      placemarks.length;
+
+    document.getElementById('status').textContent =
+      `${placemarks.length} Plots found. Starting Mouza search...`;
+
+    for (let i = 0; i < placemarks.length; i++) {
+
+      const placemark = placemarks[i];
+
+      const name = getText(placemark, 'name');
+
+      const description = getText(placemark, 'description');
+
+      const coordinates = getPolygonCoordinates(placemark);
+
+      const row = {
+        sl: i + 1,
+        plotId: name || getDescriptionValue(description, 'Plot'),
+        dagNo:
+          getSimpleData(placemark, 'Survey Number') ||
+          getSimpleData(placemark, 'Drawings') ||
+          getDescriptionValue(description, 'Daag No'),
+        kmlJlNo:
+          getSimpleData(placemark, 'jl_no') ||
+          getDescriptionValue(description, 'JL No'),
+        lat: '',
+        lng: '',
+        district: '',
+        block: '',
+        gp: '',
+        mouza: '',
+        apiJlNo: '',
+        status: 'Pending'
+      };
+
+      results.push(row);
+
+      try {
+
+        if (coordinates.length < 3) {
+          throw new Error('No valid Polygon coordinates found.');
+        }
+
+        const center = getPolygonCentroid(coordinates);
+
+        row.lat = center.lat.toFixed(8);
+        row.lng = center.lng.toFixed(8);
+
+        const features = await findMouza(
+          center.lat,
+          center.lng
+        );
+
+        if (features.length) {
+
+          // Normally one Mouza polygon should match.
+          // Preserve all matches in case of boundary overlap.
+          const a = features[0];
+
+          row.district = a.district || '';
+          row.block = a.block || '';
+          row.gp = a.grampanchyat || '';
+          row.mouza = features
+            .map(f => f.mouza)
+            .filter(Boolean)
+            .filter((v, index, arr) => arr.indexOf(v) === index)
+            .join(', ');
+
+          row.apiJlNo = features
+            .map(f => f.pra_jl_no)
+            .filter(v => v !== null && v !== undefined && v !== '')
+            .filter((v, index, arr) => arr.indexOf(v) === index)
+            .join(', ');
+
+          row.status = 'Found';
+
+        } else {
+
+          row.status = 'Not Found';
+        }
+
+      } catch (error) {
+
+        row.status = error.message || 'API Error';
+
+      }
+
+      renderTable();
+
+      document.getElementById('status').textContent =
+        `Processing ${i + 1} / ${placemarks.length} Plots...`;
+
+      updateSummary();
+
+      // Small delay to avoid sending too many requests together
+      await new Promise(resolve => setTimeout(resolve, 150));
+    }
+
+    document.getElementById('status').textContent =
+      'KML processing completed.';
+
+    document.getElementById('csvBtn').disabled = false;
+
+    document.getElementById('output').textContent =
+      JSON.stringify(results, null, 2);
+
+  } catch (error) {
+
+    document.getElementById('status').innerHTML =
+      `<span class="error">${escapeHTML(error.message)}</span>`;
+
+  } finally {
+
+    button.disabled = false;
+  }
+}
+
+// Display table
+function renderTable() {
+
+  const tbody = document.getElementById('tableBody');
+
+  tbody.innerHTML = results.map(r => `
+
+    <tr>
+      <td>${r.sl}</td>
+      <td>${escapeHTML(r.plotId)}</td>
+      <td>${escapeHTML(r.dagNo)}</td>
+      <td>${escapeHTML(r.kmlJlNo)}</td>
+      <td>${escapeHTML(r.lat)}</td>
+      <td>${escapeHTML(r.lng)}</td>
+      <td>${escapeHTML(r.district)}</td>
+      <td>${escapeHTML(r.block)}</td>
+      <td>${escapeHTML(r.gp)}</td>
+      <td>${escapeHTML(r.mouza)}</td>
+      <td>${escapeHTML(r.apiJlNo)}</td>
+      <td class="${r.status === 'Found' ? 'success' : 'pending'}">
+        ${escapeHTML(r.status)}
+      </td>
+    </tr>
+
+  `).join('');
+}
+
+// Update counts and unique Mouza list
+function updateSummary() {
+
+  const found = results.filter(r => r.status === 'Found');
+
+  const notFound = results.filter(r => r.status !== 'Found');
+
+  const uniqueMouzas = [
+    ...new Set(
+      found.flatMap(r => r.mouza.split(',').map(s => s.trim()))
+        .filter(Boolean)
+    )
+  ];
+
+  document.getElementById('completed').textContent =
+    found.length;
+
+  document.getElementById('notFound').textContent =
+    notFound.length;
+
+  document.getElementById('unique').textContent =
+    uniqueMouzas.length;
+
+  document.getElementById('mouzaList').innerHTML =
+    uniqueMouzas.length
+      ? uniqueMouzas.map(m =>
+          `<span style="display:inline-block;background:#e8f5e9;padding:7px;margin:4px;border-radius:5px">
+            ${escapeHTML(m)}
+          </span>`
+        ).join('')
+      : 'No Mouza found yet.';
+}
+
+// Download CSV
+function downloadCSV() {
+
+  if (!results.length) return;
+
+  const headers = [
+    'SL',
+    'Plot ID',
+    'Dag No',
+    'KML JL No',
+    'Latitude',
+    'Longitude',
+    'District',
+    'Block',
+    'Gram Panchayat',
+    'Mouza',
+    'API JL No',
+    'Status'
+  ];
+
+  const keys = [
+    'sl', 'plotId', 'dagNo', 'kmlJlNo',
+    'lat', 'lng', 'district', 'block',
+    'gp', 'mouza', 'apiJlNo', 'status'
+  ];
+
+  const csv = [
+    headers,
+    ...results.map(r => keys.map(k => r[k] ?? ''))
+  ].map(row =>
+    row.map(value =>
+      `"${String(value).replace(/"/g, '""')}"`
+    ).join(',')
+  ).join('\r\n');
+
+  const blob = new Blob(
+    ['\uFEFF' + csv],
+    { type: 'text/csv;charset=utf-8;' }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = 'West_Bengal_Mouza_Results.csv';
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
+</script>
+
+</body>
+</html>

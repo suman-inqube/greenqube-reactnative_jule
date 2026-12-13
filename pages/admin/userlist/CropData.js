@@ -13,8 +13,10 @@ import {
   Image,
   StyleSheet,
 } from 'react-native';
-import {Colors, Fonts} from '../../utils/Constants';
+import { Colors, Fonts } from '../../utils/Constants';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { axiosGet } from '../../utils/api';
+import { ROUTES } from '../../utils/Routes';
 
 const CropData = ({
   t,
@@ -73,19 +75,96 @@ const CropData = ({
   handleAddDataYieldUnitProduct,
   historyData,
   carbonType,
-  organicAmendment,
-  fertilizer,
-  pesticide,
-  plantationMethod,
-  waterSource,
-  irrigationPractice,
-  riceStubble,
-  doStraw,
-  removedStraw,
+  // organicAmendment,
+  // fertilizer,
+  // pesticide,
+  // plantationMethod,
+  // waterSource,
+  // irrigationPractice,
+  // riceStubble,
+  // doStraw,
+  // removedStraw,
   handleAmendmentTypes,
-  amendmentUnit,
+  // amendmentUnit,
   handleAmendmentUnit,
+  token,
+  dbname,
+  lan_id,
+  user_id,
+  farmeruserID,
+  setIsLoading
 }) => {
+  const [masterData, setMasterData] = useState({
+    organicAmendment: [],
+    fertilizer: [],
+    pesticide: [],
+    amendmentUnit: [],
+    plantationMethod: [],
+    waterSource: [],
+    irrigationPractice: [],
+    riceStubble: [],
+    doStraw: [],
+    removedStraw: [],
+  });
+  useEffect(() => {
+    const fetchMasterData = async () => {
+      try {
+        setIsLoading(true)
+        const [response, amendmentUnitRes] = await Promise.all([
+          axiosGet(
+            ROUTES.GET.listMasterData_v2({
+              search_key: '',
+              categoryType: 'master_data',
+            }),
+            token,
+            {
+              information: `${dbname},${lan_id},${user_id}`,
+            },
+          ),
+          axiosGet(
+            ROUTES.GET.ALL_UNIT({
+              unit_type: 'product_unit',
+              sub_type: '',
+            }),
+            token,
+            { information: `${dbname},${lan_id},${farmeruserID}` },
+          ),
+        ])
+        if (response?.status === 200) {
+          const data = response?.data?.data?.data || {};
+          const amendmentUnitdata = amendmentUnitRes?.data?.data?.rows || []
+          const mapRows = (item, labelKey = 'categoryName') =>
+            item?.map(data => ({
+              value: data?.fid,
+              label: data?.[labelKey],
+            })) || [];
+          setMasterData({
+            organicAmendment: mapRows(data.organic_amendment),
+            fertilizer: mapRows(data.fertilizer),
+            pesticide: mapRows(data.pesticide),
+            amendmentUnit: mapRows(amendmentUnitdata, "name"),
+            plantationMethod: mapRows(data.plantation_method),
+            waterSource: mapRows(data.water_source),
+            irrigationPractice: mapRows(data.irrigation_practice),
+            riceStubble: mapRows(
+              data.after_harvest_what_do_you_do_with_rice_stubble,
+            ),
+            doStraw: mapRows(
+              data.after_harvest_what_do_you_do_with_the_straw,
+            ),
+            removedStraw: mapRows(
+              data.end_use_of_removed_straw,
+            ),
+          });
+        }
+        setIsLoading(false)
+      } catch (error) {
+        setIsLoading(false)
+        console.error('Error fetching master data:', error);
+      }
+    };
+    fetchMasterData();
+  }, [token, dbname, lan_id, user_id]);
   return (
     <View style={styles.container}>
       {/* 1. Farm/Produce Type */}
@@ -142,7 +221,7 @@ const CropData = ({
       {/* 5. Expected Production & 6. Unit */}
       {carbonType !== 'mangrove' && (
         <View style={styles.row}>
-          <View style={{width: '50%'}}>
+          <View style={{ width: '50%' }}>
             <InputTextForm
               label={t('expected_yield')}
               keyboardType="number-pad"
@@ -152,7 +231,7 @@ const CropData = ({
               onChangeText={handleAddDataYieldUnitProduct} //{text => (farmerData.expectedProduction = text)} // Standardized with parent state
             />
           </View>
-          <View style={{width: '45%'}}>
+          <View style={{ width: '45%' }}>
             <DropdownForm
               label={t('select_unit_input')}
               required={true}
@@ -163,7 +242,7 @@ const CropData = ({
                 addPlot
                   ? false
                   : historyData ||
-                    (edit === '' ? harvested === 'same produce' : edit)
+                  (edit === '' ? harvested === 'same produce' : edit)
               }
             />
           </View>
@@ -213,10 +292,10 @@ const CropData = ({
                   label={t('name')}
                   data={
                     selectedType === 'pesticide'
-                      ? pesticide
+                      ? masterData.pesticide
                       : selectedType === 'fertilizers'
-                      ? fertilizer
-                      : organicAmendment
+                        ? masterData.fertilizer
+                        : masterData.organicAmendment
                   }
                   onChange={handleAmendmentTypes}
                   val={farmerData.ferti_pesti_fid}
@@ -241,7 +320,7 @@ const CropData = ({
 
               <DropdownForm
                 label={t('select_unit_input')}
-                data={amendmentUnit}
+                data={masterData.amendmentUnit}
                 onChange={handleAmendmentUnit}
               />
 
@@ -257,8 +336,8 @@ const CropData = ({
               {JSON.stringify(allItems, null, 2)}
             </Text> */}
             {allItems.length > 0 && (
-              <View style={{marginTop: 20}}>
-                <Text style={{fontSize: 18, fontWeight: 'bold'}}>
+              <View style={{ marginTop: 20 }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold' }}>
                   {t('items')}
                 </Text>
 
@@ -281,10 +360,10 @@ const CropData = ({
                         {item?.type === 'organic_amendment_type'
                           ? 'Organic Amendments'
                           : item?.type === 'fertilizers'
-                          ? 'Fertilizers'
-                          : item?.type === 'pesticide'
-                          ? 'Pesticide'
-                          : ''}
+                            ? 'Fertilizers'
+                            : item?.type === 'pesticide'
+                              ? 'Pesticide'
+                              : ''}
                       </Text>
                       <Text>
                         {t('name')}:{' '}
@@ -320,7 +399,7 @@ const CropData = ({
                           padding: 6,
                           borderRadius: 6,
                         }}>
-                        <Text style={{color: 'white'}}>{t('delete')}</Text>
+                        <Text style={{ color: 'white' }}>{t('delete')}</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -355,7 +434,7 @@ const CropData = ({
 
             <DropdownForm
               label={t('plantation_method')}
-              data={plantationMethod}
+              data={masterData.plantationMethod}
               onChange={handleAddUserDataPlantationMethod}
               val={farmerData.plantation_method}
             />
@@ -365,7 +444,7 @@ const CropData = ({
               style={styles.datePicker}>
               <Text style={styles.label}>{t('seeding_date')}</Text>
               <View style={styles.dateDisplay}>
-                <Text style={{color: '#000'}}>
+                <Text style={{ color: '#000' }}>
                   {farmerData.seeding_date || t('select')}
                 </Text>
                 <Image
@@ -382,7 +461,7 @@ const CropData = ({
             /> */}
             <DropdownForm
               label={t('water_source')}
-              data={waterSource}
+              data={masterData.waterSource}
               onChange={handleAddUserDataWaterSource}
               val={farmerData.water_source}
             />
@@ -400,7 +479,7 @@ const CropData = ({
             /> */}
             <DropdownForm
               label={t('irrigation_practice')}
-              data={irrigationPractice}
+              data={masterData.irrigationPractice}
               onChange={handleAddUserDataIrriPractice}
               val={farmerData.irri_practice}
             />
@@ -424,7 +503,7 @@ const CropData = ({
             /> */}
             <DropdownForm
               label={t('rice_stubble_after_harvest')}
-              data={riceStubble}
+              data={masterData.riceStubble}
               onChange={handleAddUserDataAfterHarvestRiceStubble}
               val={farmerData.after_harvest_rice_stubble}
             />
@@ -436,7 +515,7 @@ const CropData = ({
             /> */}
             <DropdownForm
               label={t('straw_after_harvest')}
-              data={doStraw}
+              data={masterData.doStraw}
               onChange={handleAddUserDataAfterHarvestStraw}
               val={farmerData.after_harvest_straw}
             />
@@ -460,7 +539,7 @@ const CropData = ({
             /> */}
             <DropdownForm
               label={t('end_usage_removed_straw')}
-              data={removedStraw}
+              data={masterData.removedStraw}
               onChange={handleAddUserDataEndUsgRmStraw}
               val={farmerData.end_usg_rm_straw}
             />
@@ -478,12 +557,12 @@ const CropData = ({
           historyData
             ? true
             : edit == ''
-            ? harvested == 'same produce' || harvested == 'add new Produce'
-              ? false
-              : harvested == ''
-              ? false
-              : true
-            : edit
+              ? harvested == 'same produce' || harvested == 'add new Produce'
+                ? false
+                : harvested == ''
+                  ? false
+                  : true
+              : edit
         }
       />
       {/* 8. Cycle Start */}
@@ -491,13 +570,13 @@ const CropData = ({
         onPress={() =>
           !historyData
             ? // && (harvested !== '' || userData === 'addUserData' || addPlot)
-              setopenCycleStart(true)
+            setopenCycleStart(true)
             : null
         }
         style={styles.datePicker}>
         <Text style={styles.label}>{t('showing_date')} *</Text>
         <View style={styles.dateDisplay}>
-          <Text style={{color: '#000'}}>
+          <Text style={{ color: '#000' }}>
             {farmerData.cycleStartDate || 'Select'}
           </Text>
           <Image
@@ -511,8 +590,8 @@ const CropData = ({
         onPress={() =>
           !historyData
             ? // &&
-              //   (harvested !== '' || userData === 'addUserData' || addPlot)
-              setopenCycleEnd(true)
+            //   (harvested !== '' || userData === 'addUserData' || addPlot)
+            setopenCycleEnd(true)
             : null
         }
         style={styles.datePicker}>
@@ -520,7 +599,7 @@ const CropData = ({
           {t('harvesting_date_auto_calculated')} *
         </Text>
         <View style={styles.dateDisplay}>
-          <Text style={{color: '#000'}}>
+          <Text style={{ color: '#000' }}>
             {farmerData.cycleEndDate || 'Select'}
           </Text>
           <Image
@@ -534,9 +613,9 @@ const CropData = ({
 };
 
 const styles = StyleSheet.create({
-  row: {flexDirection: 'row', justifyContent: 'space-between'},
-  datePicker: {marginVertical: 10},
-  label: {color: '#4e4e4e', fontFamily: Fonts.Regular, fontSize: 15},
+  row: { flexDirection: 'row', justifyContent: 'space-between' },
+  datePicker: { marginVertical: 10 },
+  label: { color: '#4e4e4e', fontFamily: Fonts.Regular, fontSize: 15 },
   dateDisplay: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -547,7 +626,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
     backgroundColor: '#fff',
   },
-  icon: {width: 20, height: 20, tintColor: Colors.useGreen},
+  icon: { width: 20, height: 20, tintColor: Colors.useGreen },
   AddExpenseContainer: {
     flex: 1,
     marginVertical: 10,

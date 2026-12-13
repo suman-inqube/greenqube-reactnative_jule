@@ -10,7 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Dimensions,
-  Alert,
+  Alert,ActivityIndicator
 } from 'react-native';
 
 import DocumentPicker, { types, pick } from '@react-native-documents/picker';
@@ -43,6 +43,7 @@ function CoFarmerComponent({
   landAreaUnit,
   ai_camera_id_proof = '0',
   registration = true,
+  isLoading = false,
 }) {
   const { t, r } = useContext(userCreateContext);
   const { minimumDate, maximumDate } = getAgeLimitDates();
@@ -214,19 +215,19 @@ function CoFarmerComponent({
                         <Text style={styles.subtitle}>Fill in the farmer information below</Text>
                     </View> */}
           {/* Profile Image Section */}
-           {registration === false ? (
-          <View style={styles.profileContainer}>
-            <View style={styles.profileImageWrapper}>
-              <ImagePlaceHolderCircle
-                openImagePicker={() => handleGovtIdPick('profile')}
-                selectedImage={coFarmerDetails?.profile?.uri}
-              />
-              {/* <View style={styles.verifiedBadge}>
+          {registration === false ? (
+            <View style={styles.profileContainer}>
+              <View style={styles.profileImageWrapper}>
+                <ImagePlaceHolderCircle
+                  openImagePicker={() => handleGovtIdPick('profile')}
+                  selectedImage={coFarmerDetails?.profile?.uri}
+                />
+                {/* <View style={styles.verifiedBadge}>
                                 <Feather name="user-check" size={16} color="#fff" />
                             </View> */}
+              </View>
             </View>
-          </View>
-           ):null}
+          ) : null}
 
           {/* Form Container */}
           <View style={styles.formContainer}>
@@ -375,7 +376,7 @@ function CoFarmerComponent({
                   <></>
                 )}
                 {coFarmerDetails.type == '' ? (
-                  <View style={{marginBottom: 15, paddingHorizontal: 10}}>
+                  <View style={{ marginBottom: 15, paddingHorizontal: 10 }}>
                     <Text style={styles.label}>{t('gender')}</Text>
                     <RadioForm
                       label={t('male')}
@@ -508,14 +509,14 @@ function CoFarmerComponent({
                       coFarmerDetails.idProof?.uri
                         ? openFile(coFarmerDetails.idProof)
                         : ai_camera_id_proof == '1'
-                        ? handleGovtIdPickTextRecognition('idProof')
-                        : handleGovtIdPick('idProof')
+                          ? handleGovtIdPickTextRecognition('idProof')
+                          : handleGovtIdPick('idProof')
                     }>
                     {coFarmerDetails.idProof?.uri ? (
                       <View style={styles.uploadedContainer}>
                         {coFarmerDetails.idProof.type?.startsWith('image/') ? (
                           <Image
-                            source={{uri: coFarmerDetails.idProof.uri}}
+                            source={{ uri: coFarmerDetails.idProof.uri }}
                             style={styles.previewImage}
                           />
                         ) : (
@@ -585,7 +586,7 @@ function CoFarmerComponent({
                 {/* Land Area */}
                 {coFarmerDetails.type == '' ? (
                   <>
-                    <View style={[styles.inputGroup, {marginTop: 12}]}>
+                    <View style={[styles.inputGroup, { marginTop: 12 }]}>
                       <View style={styles.labelContainer}>
                         {/* <MaterialIcons name="landscape" size={16} color="#10b981" /> */}
                         <Text style={styles.label}>{t('land_area')}</Text>
@@ -643,10 +644,9 @@ function CoFarmerComponent({
                           }
                           setCoFarmerDetails(prev => ({
                             ...prev,
-                            convertedLandArea: `${
-                              Number(selectUnitValue) *
+                            convertedLandArea: `${Number(selectUnitValue) *
                               Number(coFarmerDetails.landArea)
-                            }`,
+                              }`,
                             unit: item.label,
                             unitValue: item.value,
                             UnitValueNum: UnitValueNum,
@@ -657,7 +657,7 @@ function CoFarmerComponent({
                     </View>
 
                     {/* Converted Land Area */}
-                    <View style={[styles.inputGroup, {marginTop: -20}]}>
+                    <View style={[styles.inputGroup, { marginTop: -20 }]}>
                       <View style={styles.labelContainer}>
                         {/* <MaterialIcons name="calculate" size={16} color="#10b981" /> */}
                         <Text style={styles.label}>
@@ -707,15 +707,21 @@ function CoFarmerComponent({
 
             <TouchableOpacity
               onPress={onSave}
-              disabled={!isValid}
-              style={[styles.saveButton, !isValid && styles.disabledSaveButton]}
+              disabled={!isValid || isLoading}
+              style={[
+                styles.saveButton,
+                (!isValid || isLoading) && styles.disabledSaveButton,
+              ]}
               activeOpacity={0.8}>
-              {/* <Feather name="check-circle" size={20} color="#fff" /> */}
-              <Text style={styles.saveButtonText}>
-                {coFarmerDetails.type == ''
-                  ? t('save_farmer')
-                  : t('update_farmer')}
-              </Text>
+              {isLoading ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <Text style={styles.saveButtonText}>
+                  {coFarmerDetails.type == ''
+                    ? t('save_farmer')
+                    : t('update_farmer')}
+                </Text>
+              )}
             </TouchableOpacity>
           </View>
         </View>

@@ -26,7 +26,8 @@ const ProofAndIdentityPropfComp = ({
   allowAddMore,
   farmerName = '',
   ai_camera_id_proof = '0',
-  is_id_proof
+  is_id_proof,
+  handlePhotoDeleted
 }) => {
   const { loginUser_data, t } = useContext(userCreateContext);
   const [loading, setLoading] = useState(false);
@@ -69,7 +70,6 @@ const ProofAndIdentityPropfComp = ({
           type: [types.pdf, types.images],
         });
         let fileUri = res.uri;
-        console.log('test', fileUri, res.name, res.name, res.type);
         if (res.type?.startsWith('image/')) {
           fileUri = await resizeImage(res.uri);
         }
@@ -120,6 +120,7 @@ const ProofAndIdentityPropfComp = ({
             onPress: () => {
               const values = [...stateValue];
               markPhotoDeleted(index, values);
+              handlePhotoDeleted && handlePhotoDeleted(values?.[index]?.id);
               values[index] = {
                 ...values[index],
                 uri: '',

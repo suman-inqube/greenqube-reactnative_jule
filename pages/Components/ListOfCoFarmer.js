@@ -569,8 +569,14 @@ const ListOfCoFarmer = ({
         Alert.alert('Data submitted successfully');
       }
     } catch (error) {
+      console.error('Error in onSave:', error);
       setIsSubmit(false);
-      Alert.alert(`${error?.data?.error?.errorMessage}`);
+      if (error?.status == 500) {
+        Alert.alert(`${error?.data?.message}`);
+      } else {
+        Alert.alert(`${error?.data?.error?.errorMessage}`);
+
+      }
     }
   }, [
     coFarmer,

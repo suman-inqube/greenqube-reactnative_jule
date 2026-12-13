@@ -22,18 +22,18 @@ import {
   uploadFarmerIdAdd,
   setCycleDateAPI,
 } from '../../../config/apiHere';
-import {LandUnitArea, LandUnitsquare_metre} from '../../../config/apiHere';
+import { LandUnitArea, LandUnitsquare_metre } from '../../../config/apiHere';
 import config from '../../../config';
 import axios from 'axios';
-import {useIsFocused, useNavigation} from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 const qs = require('qs');
 import HarvestedModel from './HarvestedModel';
-import {CrashlyticsRecordError} from '../../Crashlytics/CrashlyticsRecordError';
-import {userCreateContext} from '../../Context/usersCreateContext';
+import { CrashlyticsRecordError } from '../../Crashlytics/CrashlyticsRecordError';
+import { userCreateContext } from '../../Context/usersCreateContext';
 import Map from '../Map';
 import * as geolib from 'geolib';
-import {getDistance} from 'geolib';
-import {APP_MAP_RANGE_POLYGON} from '@env';
+import { getDistance } from 'geolib';
+import { APP_MAP_RANGE_POLYGON } from '@env';
 import * as turf from '@turf/turf';
 import {
   calculateAreaFun,
@@ -41,7 +41,7 @@ import {
   calculatePolygonArea,
   isWithin20Meters,
 } from '../../Common/calculateAreaFun';
-import DocumentPicker, {types} from '@react-native-documents/picker';
+import DocumentPicker, { types } from '@react-native-documents/picker';
 import {
   getPlotDocAPI,
   deletePlotImageAPI,
@@ -52,17 +52,17 @@ import CarbonCertificate from '../../Common/CarbonCertificate';
 import SignatureCapture from '../../Common/SignaturePad';
 import ProofAndIdentityPropfComp from '../../Common/ProofAndIdentityPropfComp';
 import FarmerDrawerScreenWrapper1 from '../FarmerDrawerScreenWrapper1';
-import {Colors, Fonts} from '../../utils/Constants';
+import { Colors, Fonts } from '../../utils/Constants';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import {getActionsPlot} from '../../utils/options';
+import { getActionsPlot } from '../../utils/options';
 import FloatingActionButton from '../../Components/FloatingActionButton';
 import MyErrorBoundary from '../../Common/MyErrorBoundary';
-import {axiosGet, axiosPut, axiosPost} from '../../utils/api';
-import {ROUTES} from '../../utils/Routes';
-import {getHighAccuracyLocation} from '../../utils/getHighAccuracyLocation';
-import {ProductionSeasonAndApi} from '../../../config/apiHere';
-import {AddLandCropDetailsAPI} from '../../../config/apiHere';
-import {formatISODateWithSuffix} from '../../Common/CommonFunction';
+import { axiosGet, axiosPut, axiosPost, axiosDelete } from '../../utils/api';
+import { ROUTES } from '../../utils/Routes';
+import { getHighAccuracyLocation } from '../../utils/getHighAccuracyLocation';
+import { ProductionSeasonAndApi } from '../../../config/apiHere';
+import { AddLandCropDetailsAPI } from '../../../config/apiHere';
+import { formatISODateWithSuffix } from '../../Common/CommonFunction';
 import FarmerCropData from './FarmerCropData';
 
 const FarmerLiveHood = ({
@@ -105,13 +105,13 @@ const FarmerLiveHood = ({
   const [minStartDate, setMinStartDate] = useState(new Date());
   const [maxHarvestDate, setMaxHarvestDate] = useState(new Date());
   const [minHarvestDate, setMinHarvestDate] = useState(new Date());
-  const {dbname, lan_id, token, user_id, owner, carbonFlag} = loginUser_data;
+  const { dbname, lan_id, token, user_id, owner, carbonFlag } = loginUser_data;
   //GQR-67
   const isFocused = useIsFocused();
   const [plotAll, setplotAll] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [statuslevel, setstatuslevel] = useState({label: '', value: ''});
-  const [plotStatus, setplotStatus] = useState({label: '', value: ''});
+  const [statuslevel, setstatuslevel] = useState({ label: '', value: '' });
+  const [plotStatus, setplotStatus] = useState({ label: '', value: '' });
 
   const [seddingData, setseddingData] = useState(false);
 
@@ -172,12 +172,12 @@ const FarmerLiveHood = ({
   const [landTypeAll, setlandTypeAll] = useState([]);
   const [unitAll, setUnitAll] = useState([]);
   const [location, setLocation] = useState([
-    {latitude: '', longitude: ''},
+    { latitude: '', longitude: '' },
     // {latitude: '', longitude: ''},
     // {latitude: '', longitude: ''},
   ]);
   const [mainLocation, setmainLocation] = useState([
-    {latitude: '', longitude: ''},
+    { latitude: '', longitude: '' },
   ]);
   const [newDate, setnewDate] = useState(new Date());
   const [locationType, setLocationType] = useState('location_tap');
@@ -253,7 +253,7 @@ const FarmerLiveHood = ({
   const [outofRange, setOutofRange] = useState(false);
   const [previousPlotLatlong, setPreviousPlotLatlong] = useState([]);
   const [carboncertificate, setCarboncertificate] = useState([
-    {uri: '', name: '', type: '', fileName: '', id: ''},
+    { uri: '', name: '', type: '', fileName: '', id: '' },
   ]);
   const [signature, setSignature] = useState({
     uri: '',
@@ -284,24 +284,24 @@ const FarmerLiveHood = ({
     no_of_applications: '',
   });
   /////////////////
-    const [organicAmendment, setOrganicAmendmentRes] = useState([]);
-    const [fertilizer, setfertilizer] = useState([]);
-    const [pesticide, setPesticide] = useState([]);
-    const [amendmentUnit, setAmendmentUnit] = useState([]);
-    const [plantationMethod, setPlantationMethod] = useState([]);
-    const [waterSource, setWaterSource] = useState([]);
-    const [irrigationPractice, setIrrigationPractice] = useState([]);
-    const [riceStubble, setRiceStubble] = useState([]);
-    const [doStraw, setDoStraw] = useState([]);
-    const [removedStraw, setRemovedStraw] = useState([]);
-  
-    ////////////////////////////
+  const [organicAmendment, setOrganicAmendmentRes] = useState([]);
+  const [fertilizer, setfertilizer] = useState([]);
+  const [pesticide, setPesticide] = useState([]);
+  const [amendmentUnit, setAmendmentUnit] = useState([]);
+  const [plantationMethod, setPlantationMethod] = useState([]);
+  const [waterSource, setWaterSource] = useState([]);
+  const [irrigationPractice, setIrrigationPractice] = useState([]);
+  const [riceStubble, setRiceStubble] = useState([]);
+  const [doStraw, setDoStraw] = useState([]);
+  const [removedStraw, setRemovedStraw] = useState([]);
+  const [submitEnable, setSubmitEnable] = useState(true);
+  ////////////////////////////
 
   // const [allItems, setAllItems] = useState([]);
   const amendmentTypes = [
-    {label: 'Organic amendment', value: 'organic_amendment_type'},
-    {label: 'Fertilizer', value: 'fertilizers'},
-    {label: 'Pesticide', value: 'pesticide'},
+    { label: 'Organic amendment', value: 'organic_amendment_type' },
+    { label: 'Fertilizer', value: 'fertilizers' },
+    { label: 'Pesticide', value: 'pesticide' },
   ];
 
   const groupByRelId = data => {
@@ -311,7 +311,7 @@ const FarmerLiveHood = ({
       if (isNaN(latitude) || isNaN(longitude)) {
         return result;
       }
-      const newItem = {latitude, longitude};
+      const newItem = { latitude, longitude };
       if (!result[item.rel_id]) {
         result[item.rel_id] = [];
       }
@@ -335,7 +335,7 @@ const FarmerLiveHood = ({
     }));
   };
   const addMoreAmendments = () => {
-   const {ferti_pesti_fid,ferti_pesti_name, quantity, no_of_applications,unit_fid} = formData;
+    const { ferti_pesti_fid, ferti_pesti_name, quantity, no_of_applications, unit_fid } = formData;
 
     if (!ferti_pesti_fid || !quantity || !no_of_applications || !unit_fid) {
       Toast.show({
@@ -386,8 +386,8 @@ const FarmerLiveHood = ({
     })),
   );
 
-   const handleAmendmentTypes = (item) => {
-    console.log('Selected amendment type:', selectedType, 'Item:', item.value);
+  const handleAmendmentTypes = (item) => {
+
     setFormData(prev => ({
       ...prev,
       ferti_pesti_fid: item.value,
@@ -395,15 +395,14 @@ const FarmerLiveHood = ({
     }));
 
   }
-   const handleAmendmentUnit = (item) => {
-    console.log('Selected amendment unit:', selectedType, 'Item:', item.value);
+  const handleAmendmentUnit = (item) => {
     setFormData(prev => ({
       ...prev,
       unit_fid: item.value,
       unit_name: item.label,
     }));
   }
-   const formatAmendmentPayload = (allItems, cu_rel_id) => {
+  const formatAmendmentPayload = (allItems, cu_rel_id) => {
     const groupedData = {
       cu_rel_fid: cu_rel_id,
       organic_amendment_type: [],
@@ -412,7 +411,7 @@ const FarmerLiveHood = ({
     };
 
     allItems.forEach(item => {
-      const {type, uniqueKey, isFromAPI, ...rest} = item;
+      const { type, uniqueKey, isFromAPI, ...rest } = item;
 
       // 🔥 Only push locally added items
       if (!isFromAPI && groupedData[type]) {
@@ -508,14 +507,14 @@ const FarmerLiveHood = ({
   const onPageLoad = async () => {
     try {
       setIsLoading(true);
-      const {latitude, longitude} = coords;
+      const { latitude, longitude } = coords;
       var latLong;
       if (latitude == '' && longitude == '') {
         latLong = await getHighAccuracyLocation();
       }
       const lat = latitude === '' ? latLong.latitude : latitude;
       const lon = longitude === '' ? latLong.longitude : longitude;
-      setDefaultLatLon({latitude: lat, longitude: lon, accuracy: 10});
+      setDefaultLatLon({ latitude: lat, longitude: lon, accuracy: 10 });
       let groupedData;
       const axiosConfig = {
         headers: {
@@ -528,16 +527,9 @@ const FarmerLiveHood = ({
           farmerID: user_id,
         }),
         token,
-        {information: `${dbname},${lan_id}`},
+        { information: `${dbname},${lan_id}` },
       );
-      // problemPlotAgainstFarmerAPI(
-      //   dbname,
-      //   lan_id,
-      //   token,
-      //   user_id,
-      // );
       if (plotSiteApi?.status == 200) {
-        // console.log(JSON.stringify(plotSiteApi?.data?.data))
         const dataArray = plotSiteApi?.data?.data.map(data => ({
           value: data.rel_id,
           label: data.plot_no,
@@ -561,7 +553,7 @@ const FarmerLiveHood = ({
             farmeruserID: user_id,
           }),
           token,
-          {information: `${dbname},${lan_id}`},
+          { information: `${dbname},${lan_id}` },
         ),
         // PlotSiteUserLandDetails(dbname, lan_id, token, user_id),
         LandUnitArea(dbname, lan_id, token),
@@ -574,157 +566,8 @@ const FarmerLiveHood = ({
         productionProcessAPI(dbname, lan_id),
       ]);
 
-      //////////////////
-            const [
-              organicAmendmentRes,
-              fertilizerRes,
-              pesticideRes,
-              amendmentUnitRes,
-              plantationMethodRes,
-              waterSourceRes,
-              irrigationPracticeRes,
-              doRiceStubbleRes,
-              doStrawRes,
-              removedStrawRes,
-            ] = await Promise.all([
-              axiosGet(
-                ROUTES.GET.AMENDMENT_TYPE({
-                  categoryType: 'organic_amendment',
-                }),
-                token,
-                {information: `${dbname},${lan_id},${user_id}`},
-              ),
-              axiosGet(
-                ROUTES.GET.AMENDMENT_TYPE({
-                  categoryType: 'fertilizer',
-                }),
-                token,
-                {information: `${dbname},${lan_id},${user_id}`},
-              ),
-              axiosGet(
-                ROUTES.GET.AMENDMENT_TYPE({
-                  categoryType: 'pesticide',
-                }),
-                token,
-                {information: `${dbname},${lan_id},${user_id}`},
-              ),
-              axiosGet(
-                ROUTES.GET.ALL_UNIT({
-                  unit_type: 'product_unit',
-                  sub_type: '',
-                }),
-                token,
-                {information: `${dbname},${lan_id},${user_id}`},
-              ),
-              axiosGet(
-                ROUTES.GET.AMENDMENT_TYPE({
-                  categoryType: 'plantation_method',
-                }),
-                token,
-                {information: `${dbname},${lan_id},${user_id}`},
-              ),
-              axiosGet(
-                ROUTES.GET.AMENDMENT_TYPE({
-                  categoryType: 'water_source',
-                }),
-                token,
-                {information: `${dbname},${lan_id},${user_id}`},
-              ),
-              axiosGet(
-                ROUTES.GET.AMENDMENT_TYPE({
-                  categoryType: 'irrigation_practice',
-                }),
-                token,
-                {information: `${dbname},${lan_id},${user_id}`},
-              ),
-              axiosGet(
-                ROUTES.GET.AMENDMENT_TYPE({
-                  categoryType: 'after_harvest_what_do_you_do_with_rice_stubble',
-                }),
-                token,
-                {information: `${dbname},${lan_id},${user_id}`},
-              ),
-              axiosGet(
-                ROUTES.GET.AMENDMENT_TYPE({
-                  categoryType: 'after_harvest_what_do_you_do_with_the_straw',
-                }),
-                token,
-                {information: `${dbname},${lan_id},${user_id}`},
-              ),
-              axiosGet(
-                ROUTES.GET.AMENDMENT_TYPE({
-                  categoryType: 'end_use_of_removed_straw',
-                }),
-                token,
-                {information: `${dbname},${lan_id},${user_id}`},
-              ),
-            ]);
-      
-            if (organicAmendmentRes?.status === 200) {
-              // const {rows} = organicAmendmentRes?.data?.data || {};
-               const organicAmendmentArr = organicAmendmentRes?.data?.data?.rows.map(
-              data => ({value: data?.fid, label: data.categoryName}),
-            );
-              setOrganicAmendmentRes(organicAmendmentArr);
-            }
-             if (fertilizerRes?.status === 200) {
-               const fertilizerArr = fertilizerRes?.data?.data?.rows.map(
-              data => ({value: data?.fid, label: data.categoryName}),
-            );
-              setfertilizer(fertilizerArr);
-            }
-              if (pesticideRes?.status === 200) {
-                const pesticideArr = pesticideRes?.data?.data?.rows.map(
-                data => ({value: data?.fid, label: data.categoryName}),
-              );
-                setPesticide(pesticideArr);
-              }
-               if (amendmentUnitRes?.status === 200) {
-                const amendmentUnitArr = amendmentUnitRes?.data?.data?.rows.map(
-                data => ({value: data?.fid, label: data.name}),
-              );
-                setAmendmentUnit(amendmentUnitArr);
-              }
-             if (plantationMethodRes?.status === 200) {
-              const plantationMethodArr = plantationMethodRes?.data?.data?.rows.map(
-              data => ({value: data?.fid, label: data.categoryName}),
-            );
-              setPlantationMethod(plantationMethodArr);
-            }
-            if (waterSourceRes?.status === 200) {
-              const waterSourceArr = waterSourceRes?.data?.data?.rows.map(
-                data => ({value: data?.fid, label: data.categoryName}),
-              );
-              setWaterSource(waterSourceArr);
-            }
-            if (irrigationPracticeRes?.status === 200) {
-             const irrigationPracticeArr = irrigationPracticeRes?.data?.data?.rows.map(
-                data => ({value: data?.fid, label: data.categoryName}),
-              );
-              setIrrigationPractice(irrigationPracticeArr);
-            }
-            if (doRiceStubbleRes?.status === 200) {
-            const  doRiceStubbleArr = doRiceStubbleRes?.data?.data?.rows.map(
-                data => ({value: data?.fid, label: data.categoryName}),
-              );
-              setRiceStubble(doRiceStubbleArr);
-            }
-            if (doStrawRes?.status === 200) {
-               const  doStrawArr = doStrawRes?.data?.data?.rows.map(
-                data => ({value: data?.fid, label: data.categoryName}),
-              );
-              setDoStraw(doStrawArr);
-            }
-            if (removedStrawRes?.status === 200) {
-               const removedStrawArr = removedStrawRes?.data?.data?.rows.map(
-                data => ({value: data?.fid, label: data.categoryName}),
-              );
-              setRemovedStraw(removedStrawArr);
-            }
-      
-      
-            //////////////////////////
-      setreferencelatLong({latitude: lat, longitude: lon});
+
+      setreferencelatLong({ latitude: lat, longitude: lon });
       if (nearestLatLong_res.status == 200) {
         if (nearestLatLong_res.data.data.length > 0) {
           setnearPolData(nearestLatLong_res.data.data);
@@ -738,7 +581,7 @@ const FarmerLiveHood = ({
       if (UnitConversonToDefault_res.status == 200) {
         if (UnitConversonToDefault_res.data.data?.count > 0) {
           UnitConversonToDefault_res.data.data.rows.forEach(element => {
-            // console.log(element.defined_unit_value);
+
             if (
               element.defined_unit_value == null ||
               element.defined_unit_value == ''
@@ -764,7 +607,7 @@ const FarmerLiveHood = ({
         }
       }
       if (LandUnitArea_res?.status == 200) {
-        const {count, rows} = LandUnitArea_res?.data?.data || {};
+        const { count, rows } = LandUnitArea_res?.data?.data || {};
         if (count > 0) {
           setLandAreaUnit(rows);
         } else {
@@ -772,7 +615,7 @@ const FarmerLiveHood = ({
         }
       }
       if (LandUnitsquare_metre_res?.status == 200) {
-        const {count, rows} = LandUnitsquare_metre_res?.data?.data || {};
+        const { count, rows } = LandUnitsquare_metre_res?.data?.data || {};
         if (count > 0) {
           setLandUnitsquareMetre(rows);
         } else {
@@ -842,16 +685,17 @@ const FarmerLiveHood = ({
       crop_cycl_start_date: '',
     });
     setAddressProof([
-      {uri: '', name: '', type: '', fileName: '', id: '', isvalid: false},
-      {uri: '', name: '', type: '', fileName: '', id: '', isvalid: false},
-      {uri: '', name: '', type: '', fileName: '', id: '', isvalid: false},
-      {uri: '', name: '', type: '', fileName: '', id: '', isvalid: false},
-      {uri: '', name: '', type: '', fileName: '', id: '', isvalid: false},
+      { uri: '', name: '', type: '', fileName: '', id: '', isvalid: false },
+      { uri: '', name: '', type: '', fileName: '', id: '', isvalid: false },
+      { uri: '', name: '', type: '', fileName: '', id: '', isvalid: false },
+      { uri: '', name: '', type: '', fileName: '', id: '', isvalid: false },
+      { uri: '', name: '', type: '', fileName: '', id: '', isvalid: false },
     ]);
   };
   const handleHarvested = async data => {
     setHarvested(data);
     setEdit('');
+    setSubmitEnable(true);
     if (data === 'same produce') {
       setFarmerData({
         ...farmerData,
@@ -915,9 +759,9 @@ const FarmerLiveHood = ({
     }
   };
 
-   const handleseedDatePicker = async item => {
+  const handleseedDatePicker = async item => {
     const selectedDate = effective_dates(item);
-    setFarmerData(prev => ({...prev, ['seeding_date']: selectedDate}));
+    setFarmerData(prev => ({ ...prev, ['seeding_date']: selectedDate }));
   };
   const handleDatePicker = async item => {
     const selectedDate = effective_dates(item);
@@ -959,10 +803,10 @@ const FarmerLiveHood = ({
   };
   const handleDatePicker2 = item => {
     const effective_date = effective_dates(item);
-    setFarmerData({...farmerData, cycleEndDate: effective_date});
+    setFarmerData({ ...farmerData, cycleEndDate: effective_date });
   };
   const handleCurrentLatLong = async index => {
-    const {latitude, longitude} = coords;
+    const { latitude, longitude } = coords;
     const values = [...location];
     var latLong;
     if (latitude == '' && longitude == '') {
@@ -977,7 +821,7 @@ const FarmerLiveHood = ({
       lat > 0 &&
       lon > 0
     ) {
-      values[index] = {latitude: lat, longitude: lon};
+      values[index] = { latitude: lat, longitude: lon };
       setLocation(values);
       const filteredDatalatLong = values.filter(
         item => item?.latitude !== '' && item?.latitude != 0,
@@ -992,7 +836,7 @@ const FarmerLiveHood = ({
         if (landUnitsquareMetre?.[0]?.defined_unit_value) {
           setArea(
             Number(landUnitsquareMetre?.[0]?.defined_unit_value) *
-              geolib.getAreaOfPolygon(filteredDatalatLong),
+            geolib.getAreaOfPolygon(filteredDatalatLong),
           );
         } else {
           setArea(geolib.getAreaOfPolygon(filteredDatalatLong));
@@ -1026,7 +870,7 @@ const FarmerLiveHood = ({
           Number(selectUnitValue) * Number(farmerData.land_size),
       });
     } else {
-      setFarmerData({...farmerData, [name]: item.label, [value]: item.value});
+      setFarmerData({ ...farmerData, [name]: item.label, [value]: item.value });
       if (name === 'terrainType') {
         livelihoodTypeAPI(dbname, lan_id, item.value, '');
       }
@@ -1153,7 +997,7 @@ const FarmerLiveHood = ({
     productionProcessAPI(dbname, lan_id);
   };
   const handleAddDataUnitProduct = item => {
-    const {label, value} = item;
+    const { label, value } = item;
     setFarmerData(prev => ({
       ...prev,
       unitProduct: label,
@@ -1235,7 +1079,7 @@ const FarmerLiveHood = ({
         crop_name_id: crop_name_id,
       }),
       '',
-      {information: `${dbName},${languageID}`},
+      { information: `${dbName},${languageID}` },
     );
 
     // ProductionSeasonAndApi(
@@ -1306,12 +1150,12 @@ const FarmerLiveHood = ({
     const productionProcessRes = await axiosGet(
       ROUTES.GET.PRODUCTION_PROCESS({}),
       '',
-      {information: `${dbName},${languageID}`},
+      { information: `${dbName},${languageID}` },
     );
     // ProductionProcessAPI(dbName, languageID);
     if (productionProcessRes?.status == 200) {
       productionProcessRes.data.data.rows.map((data, index) => {
-        productionProcessArr.push({value: data.fid, label: data.name});
+        productionProcessArr.push({ value: data.fid, label: data.name });
       });
       setProductionProcess(productionProcessArr);
     }
@@ -1320,7 +1164,7 @@ const FarmerLiveHood = ({
     const ProductionUnitRes = await axiosGet(
       ROUTES.GET.PRODUCTION_UNIT({}),
       '',
-      {information: `${dbName},${languageID}`},
+      { information: `${dbName},${languageID}` },
     );
     // ProductionUnitAPI(dbName, languageID);
     if (ProductionUnitRes?.status == 200) {
@@ -1339,24 +1183,24 @@ const FarmerLiveHood = ({
     });
   };
   const handleUserListUpdate = useCallback(async () => {
+    Keyboard.dismiss();
+    const locationArry = [];
+    const latlongArr = [];
+    //  const formDataPlotImg = new FormData();
+    setIsLoading(true);
     try {
-      Keyboard.dismiss();
-      // setIsLoading(true);
-      const locationArry = [];
-      const latlongArr = [];
       if (location?.[0]?.editing == true && statuslevel.label != '') {
-        const {latitude, longitude} = coords || {};
-        var latlong;
-        if (latitude == '' && longitude == '') {
-          latlong = await getHighAccuracyLocation();
+        const { latitude: lat, longitude: lon } =
+          (await getHighAccuracyLocation()) || {};
+        if (!lat || !lon || lat === 0 || lon === 0) {
+          Alert.alert('Location Error', 'Unable to get valid GPS location.');
+          return;
         }
-        const lat = latitude === '' ? latlong.latitude : latitude;
-        const lon = longitude === '' ? latlong.longitude : longitude;
         const distances = previousPlotLatlong.map(p =>
-          getDistance(p, {lat, lon}),
+          getDistance(p, { lat, lon }),
         );
+        const minDistance = Math.min(...distances);
       }
-
       if (area != null && area != undefined && area != '' && area != 0) {
         const reportedArea = farmerData?.ConvertedreportedLandsize;
         const googleArea = area;
@@ -1366,6 +1210,7 @@ const FarmerLiveHood = ({
             (Math.abs(reportedArea - googleArea) /
               ((reportedArea + googleArea) / 2)) *
             100;
+
           if (
             ![
               'APPROVED',
@@ -1392,7 +1237,7 @@ const FarmerLiveHood = ({
                       ),
                   },
                 ],
-                {cancelable: false},
+                { cancelable: false },
               );
               setIsLoading(false);
               return;
@@ -1425,6 +1270,7 @@ const FarmerLiveHood = ({
         });
         return;
       }
+
       if (
         dbLanTokUsr?.carbonType !== 'mangrove' &&
         carbonFlag &&
@@ -1458,17 +1304,12 @@ const FarmerLiveHood = ({
           ...AlertMesg[0],
         });
       } else if (farmerData.unitValue == '') {
-        Toast.show({text: `${t('please_select_unit_first')}`, ...AlertMesg[0]});
+        Toast.show({ text: `${t('please_select_unit_first')}`, ...AlertMesg[0] });
       } else if (farmerData.land_size == '') {
-        Toast.show({text: `${t('please_enter_unit')}`, ...AlertMesg[0]});
+        Toast.show({ text: `${t('please_enter_unit')}`, ...AlertMesg[0] });
       } else if (locationArry.length == 0) {
         Toast.show({
           text: `${t('please_submit_location_first')}`,
-          ...AlertMesg[0],
-        });
-      } else if (farmerData.productionSeasonValue == '') {
-        Toast.show({
-          text: `${t('please_select_cultiveting_season_first')}`,
           ...AlertMesg[0],
         });
       } else if (farmerData.livelihoodTypeValue == '') {
@@ -1495,25 +1336,31 @@ const FarmerLiveHood = ({
         dbLanTokUsr?.carbonType !== 'mangrove' &&
         farmerData.expectedProduction == ''
       ) {
-        Toast.show({text: `${t('please_give_yeild_size')}`, ...AlertMesg[0]});
+        Toast.show({ text: `${t('please_give_yeild_size')}`, ...AlertMesg[0] });
       } else if (
         dbLanTokUsr?.carbonType !== 'mangrove' &&
         farmerData.unitProductValue == ''
       ) {
-        Toast.show({text: `${t('please_select_yeild_unit')}`, ...AlertMesg[0]});
+        Toast.show({ text: `${t('please_select_yeild_unit')}`, ...AlertMesg[0] });
+      } else if (farmerData.productionSeasonValue == '') {
+        Toast.show({
+          text: `${t('please_select_cultiveting_season_first')}`,
+          ...AlertMesg[0],
+        });
       } else if (farmerData.cycleStartDate == '') {
-        Toast.show({text: 'Please Select Planting Date', ...AlertMesg[0]});
+        Toast.show({ text: 'Please Select Planting Date', ...AlertMesg[0] });
       } else if (farmerData.cycleEndDate == '') {
-        Toast.show({text: `${t('select_enddate_first')}`, ...AlertMesg[0]});
-      } else if (defaultLand == false) {
-        Toast.show({text: 'Please set default unit', ...AlertMesg[0]});
-      } else if (convertionLUState == true) {
+        Toast.show({ text: `${t('select_enddate_first')}`, ...AlertMesg[0] });
+      } else if (defaultLand === false) {
+        Toast.show({ text: 'Please set default unit', ...AlertMesg[0] });
+      } else if (convertionLUState === true) {
         Toast.show({
           text: 'Please add the unit equivalent factor to default unit',
           ...AlertMesg[0],
         });
       } else {
         let land_convert_size_value = '';
+        //land_convert_size_value fix
         if (
           farmerData.unit_value == null ||
           farmerData.unit_value == '' ||
@@ -1525,6 +1372,7 @@ const FarmerLiveHood = ({
             farmerData.land_size * farmerData.unit_value;
         }
         const latlongArrString = JSON.stringify(latlongArr);
+        setIsLoading(true);
         const formDataPlotImg = new FormData();
         const formdata = new FormData();
         formdata.append('plot_no', farmerData.plot_Site_Name);
@@ -1542,74 +1390,129 @@ const FarmerLiveHood = ({
         formdata.append('crop_name_id', farmerData.produceNameValue);
         formdata.append('crop_variety_id', farmerData.produceVarietyValue);
         formdata.append('latlong_data', latlongArrString);
-        formdata.append('user_id', user_id);
-        formdata.append('daag_no', farmerData.daag_no);
-        formdata.append('khatian_no', farmerData.khatian_no);
+        formdata.append('createdBy', user_id);
+        if (dbLanTokUsr?.carbonType !== 'mangrove') {
+          formdata.append('daag_no', farmerData.daag_no);
+          formdata.append('khatian_no', farmerData.khatian_no);
+          formdata.append('jl_no', farmerData.jl_no);
+          formdata.append('yield_amount', farmerData.expectedProduction);
+          formdata.append('yield_unit', farmerData.unitProductValue);
+        }
         formdata.append('plant_number', farmerData.plant_number);
-        formdata.append('jl_no', farmerData.jl_no);
         formdata.append('mouja', farmerData.mouja);
         formdata.append('certified_seed', 'No');
         formdata.append('have_land_title', 'No');
         formdata.append('production_system', farmerData.productionProcessValue);
         formdata.append('have_fertilizer', 'Yes');
         formdata.append('buy_pesticide', 'Yes');
-        formdata.append('yield_amount', farmerData.expectedProduction);
-        formdata.append('yield_unit', farmerData.unitProductValue);
         formdata.append('sowing_date', farmerData.cycleStartDate);
         formdata.append('harvesting_date', farmerData.cycleEndDate);
-        // formdata.append('google_area', farmerData.google_area);
-        formdata.append('device_no', farmerData.IOTId);
-        formdata.append('device_lat', farmerData.IOTLatlat);
-        formdata.append('device_long', farmerData.IOTLatLong);
-        if (farmerData.google_area > 0) {
+        if (
+          farmerData?.google_area > 0 &&
+          farmerData?.google_area != undefined
+        ) {
           formdata.append('google_area', farmerData.google_area);
         } else {
           formdata.append('google_area', 0);
         }
-        const filterAddressImage = addressProof.filter(
-          item => item.name !== '',
-        );
+
         const photoDeletedvalidValues = photoDeletedValue.filter(
           value => value !== undefined && value !== '',
         );
         let formDataDelete = qs.stringify({
           file_delete_ids: photoDeletedvalidValues?.toString(),
         });
+        const filterAddressImage = addressProof.filter(
+          item => item.name !== '',
+        );
         if (userData == 'addUserData' || addPlot == true) {
           addressProof.map((data, index) => {
-            if (data.name != '' && data.id == '') {
+            if (data.name != '') {
               formdata.append('plot_image', data);
             }
           });
-          // const AddLandCropDetails_res = await axiosPost(
-          //   ROUTES.POST.ADD_LAND_CROP_DETAIL({}),
-          //   formdata,
-          //   token,
-          //   false,
-          //   { information: `${dbname},${lan_id},${user_id}` },
-          // );
-          const AddLandCropDetails_res = await AddLandCropDetailsAPI(
-            dbname,
-            lan_id,
-            user_id,
-            token,
+          const AddLandCropDetails_res = await axiosPost(
+            ROUTES.POST.ADD_LAND_CROP_DETAIL(),
             formdata,
-            '',
-            '',
+            token,
+            false,
+            {
+              information: `${dbname},${lan_id},${user_id}`,
+              'Content-Type': 'multipart/form-data',
+            },
           );
-          if (AddLandCropDetails_res?.status === 200) {
-            Toast.show({text: t('l_c_add_succ'), ...AlertMesg[0]});
+          // const AddLandCropDetails_res = await AddLandCropDetailsAPI(
+          //   dbname,
+          //   lan_id,
+          //   farmeruserID,
+          //   token,
+          //   formdata,
+          //   '',
+          //   '',
+          // );
+
+          if (
+            AddLandCropDetails_res?.status === 200 ||
+            AddLandCropDetails_res?.status === 202
+          ) {
+            // const { plot_status, missing, rejected_documents } = AddLandCropDetails_res?.data?.data?.validationResponse || {}
+            // setIsLoading(false);
+            // const addressVal = [...addressProof];
+            // if (missing?.length > 0) {
+            //   setSelectedTab('PLOT');
+            //   setFarmerData(prev => ({
+            //     ...prev,
+            //     plotRejectComment: missing ,
+            //   }));
+            //   setPlotStatus({
+            //     label: plot_status,
+            //     value: plot_status,
+            //   })
+            //   addressProof?.map((data, index) => {
+            //     if (rejected_documents?.[index]) {
+            //       const pdf_url = rejected_documents?.[index]?.pdf_url;
+            //       addressVal[index] = {
+            //         fileName: pdf_url.split('/').pop(),
+            //         id: "",
+            //         isvalid: true,
+            //         name: pdf_url.split('/').pop(),
+            //         type: "image/jpeg",
+            //         uri: pdf_url,
+            //         value: ''
+            //       };
+            //     } else {
+            //       addressVal[index] = {
+            //         fileName: "",
+            //         id: "",
+            //         isvalid: false,
+            //         name: "",
+            //         type: "",
+            //         uri: "",
+            //         value: ''
+            //       };
+            //     }
+            //   })
+            //   setAddressProof(addressVal);
+            //   scrollToTop();
+            //   setIsLoading(false);
+            //   Toast.show({ text: missing, ...AlertMesg[0] });
+            //   return;
+            // } else {
+            //   // onTabPress(0);
+            // }
+            removesetLocation();
+            Toast.show({ text: t('l_c_add_succ'), ...AlertMesg[0] });
             onTabPress(0);
-            // setTimeout(() => {
-            //   navigation.navigate('FarmerDashboard');
-            // }, 2000);
           } else {
+            setIsLoading(false);
             Toast.show({
               text: AddLandCropDetails_res?.data?.error?.errorMessage,
               ...AlertMesg[0],
             });
           }
         } else {
+          let addCropInputAPIRes = null;
+          // console.log('amendmentData===', JSON.stringify(allItems));
           var cusCropCyclStartDate = '2004-02-29';
           if (harvested != '') {
             cusCropCyclStartDate = '2004-02-29';
@@ -1689,7 +1592,6 @@ const FarmerLiveHood = ({
           if (cusCropCyclStartDate) {
             dataToSend.crop_cycl_start_date = cusCropCyclStartDate;
           }
-          let save_data = qs.stringify(dataToSend);
           let updateLandCropdetails_res = {};
 
           if (!historyData) {
@@ -1701,14 +1603,10 @@ const FarmerLiveHood = ({
               dataToSend,
               token,
               true,
-              {information: `${dbname},${lan_id},${user_id}`},
+              { information: `${dbname},${lan_id},${user_id}` },
             );
-          } else {
-            console.log(
-              '---------------- ADD CROP INPUT API RESPONSE ----------------',
-            );
-            console.log(JSON.stringify(cropInputRes, null, 2));
           }
+
           let save_extradata = qs.stringify({
             final_yield_qty: farmerData.final_yield_qty,
             final_yield_unit: farmerData.final_yield_unit,
@@ -1725,68 +1623,48 @@ const FarmerLiveHood = ({
             straw_incorporate: farmerData.straw_incorporate,
             end_usg_rm_straw: farmerData.end_usg_rm_straw,
           });
-          var [setCycleDate] = await Promise.all([
-            setCycleDateAPI(
-              dbname,
-              lan_id,
-              user_id,
-              token,
-              farmerData.cu_rel_id,
-              save_extradata,
-            ),
-          ]);
 
           const finalPayload = formatAmendmentPayload(
             allItems,
             farmerData.cu_rel_id,
           );
 
-          // UpdateLandCropdetailsAPI(
-          //   dbname,
-          //   lan_id,
-          //   user_id,
-          //   token,
-          //   save_data,
-          //   farmerData.land_rel_id,
-          //   farmerData.cu_rel_id,
-          // );
-          // if (filterAddressImage.length != 0) {
           let ADD_PLOTI_MGS_API_CALL = false;
+          let addPlotImageAPIRes = null;
           addressProof.map((data, index) => {
             if (data.name != '' && data.id == '' && data.isvalid === 'change') {
               formDataPlotImg.append('plot_image', data);
-            }
-            if (data.uri != '') {
               ADD_PLOTI_MGS_API_CALL = true;
             }
+            if (data.uri != '') {
+              // ADD_PLOTI_MGS_API_CALL = true;
+            }
           });
-          formDataPlotImg.append('rel_id', farmerData.land_rel_id);
-          const [deletePlotImageAPIRes, addPlotImageAPIRes, cropInputRes] =
-            await Promise.all([
-              isOnline
-                ? deletePlotImageAPI(dbname, lan_id, token, formDataDelete)
-                : Promise.resolve(null),
-              ADD_PLOTI_MGS_API_CALL
-                ? addPlotImageAPI(
-                    dbname,
-                    lan_id,
-                    token,
-                    user_id,
-                    formDataPlotImg,
-                  )
-                : Promise.resolve(null),
-              addCropInputAPI(dbname, lan_id, token, user_id, finalPayload),
-            ]);
+          formDataPlotImg.append('rel_id', plotId);
+          formDataPlotImg.append('user_id', user_id);
 
-          if (addPlotImageAPIRes?.data?.error?.errorCode == 400) {
-            Alert.alert(
-              'File',
-              addPlotImageAPIRes.data?.error?.errorMessage,
-              [{text: 'OK', onPress: () => console.log(area)}],
-              {cancelable: false},
-            );
-            setIsLoading(false);
-            return;
+          const setCycleDate = await axiosPut(
+            ROUTES.PUT.SET_CYCLE_DATE({ cuRelID: farmerData.cu_rel_id }),
+            save_extradata,
+            token,
+            false,
+            {
+              information: `${dbname},${lan_id},${user_id}`,
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+          );
+          if (setCycleDate.status == 200) {
+            addCropInputAPIRes =
+              finalPayload?.fertilizers?.length > 0 ||
+                finalPayload?.organic_amendment_type?.length > 0 ||
+                finalPayload?.pesticide?.length > 0
+                ? await addCropInputAPI(
+                  dbname,
+                  lan_id,
+                  token,
+                  user_id,
+                  finalPayload,
+                ) : null;
           }
           if (
             statuslevel.label == 'REJECTED' ||
@@ -1794,7 +1672,7 @@ const FarmerLiveHood = ({
           ) {
             const formdatauploadFarmerIdAdd = new FormData();
             if (identityProofIdentityPropf[0]?.uri != '') {
-              const {uri, type, name} = identityProofIdentityPropf[0];
+              const { uri, type, name } = identityProofIdentityPropf[0];
               formdatauploadFarmerIdAdd.append('farmer_address', {
                 uri,
                 type,
@@ -1802,7 +1680,7 @@ const FarmerLiveHood = ({
               });
             }
             if (identityProofIdentityPropf[1]?.id == '') {
-              const {uri, type, name} = identityProofIdentityPropf[1];
+              const { uri, type, name } = identityProofIdentityPropf[1];
               formdatauploadFarmerIdAdd.append('farmer_identity', {
                 uri,
                 type,
@@ -1843,7 +1721,6 @@ const FarmerLiveHood = ({
               formdataCarbon.append('carbon_agreement', carboncertificate[0]);
               hasCarbonAgreement = true;
             }
-
             if (
               signature?.id != undefined &&
               signature?.id == '' &&
@@ -1855,17 +1732,53 @@ const FarmerLiveHood = ({
 
             if (hasSignature || hasCarbonAgreement) {
               if (!historyData) {
-                const carbonRes = await uploadCarbonAgrDocs(
-                  dbname,
-                  lan_id,
-                  token,
-                  user_id,
+                const carbonRes = await axiosPost(
+                  ROUTES.POST.UP_CARBON_AGR_DOC,
                   formdataCarbon,
+                  token,
+                  false,
+                  {
+                    information: `${dbname},${lan_id},${user_id}`,
+                  },
                 );
               }
             }
           }
-          const {plot_status, missing, rejected_documents} =
+          if (setCycleDate?.status == 200) {
+                       if (ADD_PLOTI_MGS_API_CALL == true) {
+            addPlotImageAPIRes = await axiosPost(
+              ROUTES.POST.ADD_PLOTI_MGS,
+              formDataPlotImg,
+              token,
+              false,
+              {
+                information: `${dbname},${lan_id},${user_id}`,
+              },
+            );
+          }
+            if (addPlotImageAPIRes?.data?.error?.errorCode == 400) {
+              Alert.alert(
+                'File',
+                addPlotImageAPIRes.data?.error?.errorMessage,
+                [{ text: 'OK', onPress: () => console.log(area) }],
+                { cancelable: false },
+              );
+
+              setIsLoading(false);
+              return;
+            }
+            if (addPlotImageAPIRes?.data?.error?.errorCode == 400) {
+              Alert.alert(
+                'File',
+                addPlotImageAPIRes.data?.error?.errorMessage,
+                [{ text: 'OK', onPress: () => console.log(area) }],
+                { cancelable: false },
+              );
+              setIsLoading(false);
+              return;
+            }
+          }
+          const { plot_status, missing, rejected_documents, main_farmer_pdf } =
             addPlotImageAPIRes?.data?.data?.validationResponse || {};
           if (missing?.length > 0) {
             const addressVal = [...addressProof];
@@ -1874,12 +1787,12 @@ const FarmerLiveHood = ({
               ...prev,
               plotRejectComment: missing,
             }));
-            setplotStatus({
+            setPlotStatus({
               label: plot_status,
               value: plot_status,
             });
             setIsLoading(false);
-            // const updatedAddressProof = [...addressProof];
+
             const updatedAddressProof = addressProof.map(data => {
               const isRejected = rejected_documents?.some(
                 doc => doc.file_title === data.fileName,
@@ -1896,8 +1809,9 @@ const FarmerLiveHood = ({
               };
             });
             setAddressProof(updatedAddressProof);
+
             scrollToTop();
-            Toast.show({text: missing, ...AlertMesg[0]});
+            Toast.show({ text: missing, ...AlertMesg[0] });
             setIsLoading(false);
             return;
           } else {
@@ -1905,13 +1819,9 @@ const FarmerLiveHood = ({
           }
           if (!historyData) {
             if (updateLandCropdetails_res?.status === 200) {
-              removesetLocation();
-
-              Toast.show({text: t('l_c_update_succ'), ...AlertMesg[0]});
-              onTabPress(0);
-              // setTimeout(() => {
-              //   navigation.navigate('FarmerDashboard');
-              // }, 2000);
+              // removesetLocation(); // stop basudev
+              Toast.show({ text: t('l_c_update_succ'), ...AlertMesg[0] });
+              // onTabPress(0); // stop basudev
             } else {
               setIsLoading(false);
               Toast.show({
@@ -1921,9 +1831,9 @@ const FarmerLiveHood = ({
             }
           } else {
             if (cropInputRes?.status === 200) {
-              removesetLocation();
-              Toast.show({text: t('l_c_update_succ'), ...AlertMesg[0]});
-              onTabPress(0);
+              // removesetLocation(); // stop basudev
+              Toast.show({ text: t('l_c_update_succ'), ...AlertMesg[0] });
+              // onTabPress(0); // stop basudev
             } else {
               setIsLoading(false);
               Toast.show({
@@ -1936,11 +1846,14 @@ const FarmerLiveHood = ({
         }
       }
     } catch (error) {
-      // console.error(error)
+
       Toast.show({
-        text: error,
+        text: `${error?.data?.error?.errorMessage}`,
+        // text: errorMessage,
         ...AlertMesg[0],
       });
+      setIsLoading(false);
+
     }
   }, [
     farmerData,
@@ -1951,6 +1864,625 @@ const FarmerLiveHood = ({
     identityProofIdentityPropf,
     allItems,
   ]);
+  // const handleUserListUpdate = useCallback(async () => {
+  //   try {
+  //     Keyboard.dismiss();
+  //     // setIsLoading(true);
+  //     const locationArry = [];
+  //     const latlongArr = [];
+  //     if (location?.[0]?.editing == true && statuslevel.label != '') {
+  //       const {latitude, longitude} = coords || {};
+  //       var latlong;
+  //       if (latitude == '' && longitude == '') {
+  //         latlong = await getHighAccuracyLocation();
+  //       }
+  //       const lat = latitude === '' ? latlong.latitude : latitude;
+  //       const lon = longitude === '' ? latlong.longitude : longitude;
+  //       const distances = previousPlotLatlong.map(p =>
+  //         getDistance(p, {lat, lon}),
+  //       );
+  //     }
+
+  //     if (area != null && area != undefined && area != '' && area != 0) {
+  //       const reportedArea = farmerData?.ConvertedreportedLandsize;
+  //       const googleArea = area;
+
+  //       if (reportedArea < googleArea) {
+  //         const deviation =
+  //           (Math.abs(reportedArea - googleArea) /
+  //             ((reportedArea + googleArea) / 2)) *
+  //           100;
+  //         if (
+  //           ![
+  //             'APPROVED',
+  //             // 'CARBON_DOCUMENTS_SUBMITTED',
+  //             'CARBON_DOCUMENTS_APPROVED',
+  //             'CARBON_DOCUMENTS_REJECTED',
+  //           ].includes(statuslevel.label)
+  //         ) {
+  //           if (deviation > 5) {
+  //             Alert.alert(
+  //               'Deviation',
+  //               'The deviation between reported area and google area is not within 5%',
+  //               [
+  //                 {
+  //                   text: 'OK',
+  //                   onPress: () =>
+  //                     console.log(
+  //                       'Area deviation (%) →',
+  //                       deviation.toFixed(2),
+  //                       '| Reported:',
+  //                       reportedArea,
+  //                       '| Google:',
+  //                       googleArea,
+  //                     ),
+  //                 },
+  //               ],
+  //               {cancelable: false},
+  //             );
+  //             setIsLoading(false);
+  //             return;
+  //           }
+  //         }
+  //       }
+  //     }
+
+  //     location.map((data, index) => {
+  //       if (data?.latitude != '' && data?.latitude != undefined) {
+  //         locationArry.push('latitude');
+  //         latlongArr.push({
+  //           latitude: data?.latitude,
+  //           longitude: data?.longitude,
+  //         });
+  //       }
+  //     });
+  //     const hasLandProof = addressProof?.some(
+  //       file => file?.uri && file.uri.trim() !== '',
+  //     );
+  //     if (
+  //       dbLanTokUsr?.carbonType !== 'mangrove' &&
+  //       carbonFlag &&
+  //       hasLandProof &&
+  //       !farmerData.daag_no
+  //     ) {
+  //       Toast.show({
+  //         text: 'Please enter Daag Number',
+  //         ...AlertMesg[0],
+  //       });
+  //       return;
+  //     }
+  //     if (
+  //       dbLanTokUsr?.carbonType !== 'mangrove' &&
+  //       carbonFlag &&
+  //       hasLandProof &&
+  //       !farmerData.jl_no
+  //     ) {
+  //       Toast.show({
+  //         text: 'Please enter JL Number',
+  //         ...AlertMesg[0],
+  //       });
+  //       return;
+  //     }
+  //     if (farmerData.plot_Site_Name == '') {
+  //       Toast.show({
+  //         text: `${t('please_add_plot_name_first')}`,
+  //         ...AlertMesg[0],
+  //       });
+  //     } else if (farmerData.terrainTypeValue == '') {
+  //       Toast.show({
+  //         text: `${t('please_select_terrain_type_first')}`,
+  //         ...AlertMesg[0],
+  //       });
+  //     } else if (farmerData.landTypeValue == '') {
+  //       Toast.show({
+  //         text: `${t('please_enter_plot_name_first')}`,
+  //         ...AlertMesg[0],
+  //       });
+  //     } else if (farmerData.soilTypeValue == '') {
+  //       Toast.show({
+  //         text: `${t('please_select_soil_type_first')}`,
+  //         ...AlertMesg[0],
+  //       });
+  //     } else if (farmerData.unitValue == '') {
+  //       Toast.show({text: `${t('please_select_unit_first')}`, ...AlertMesg[0]});
+  //     } else if (farmerData.land_size == '') {
+  //       Toast.show({text: `${t('please_enter_unit')}`, ...AlertMesg[0]});
+  //     } else if (locationArry.length == 0) {
+  //       Toast.show({
+  //         text: `${t('please_submit_location_first')}`,
+  //         ...AlertMesg[0],
+  //       });
+  //     } else if (farmerData.productionSeasonValue == '') {
+  //       Toast.show({
+  //         text: `${t('please_select_cultiveting_season_first')}`,
+  //         ...AlertMesg[0],
+  //       });
+  //     } else if (farmerData.livelihoodTypeValue == '') {
+  //       Toast.show({
+  //         text: `${t('please_select_crop_type_first')}`,
+  //         ...AlertMesg[0],
+  //       });
+  //     } else if (farmerData.produceNameValue == '') {
+  //       Toast.show({
+  //         text: `${t('please_select_crop_name_first')}`,
+  //         ...AlertMesg[0],
+  //       });
+  //     } else if (farmerData.produceVarietyValue == '') {
+  //       Toast.show({
+  //         text: `${t('please_select_crop_veriety_first')}`,
+  //         ...AlertMesg[0],
+  //       });
+  //     } else if (farmerData.productionProcessValue == '') {
+  //       Toast.show({
+  //         text: `${t('please_select_production_system_first')}`,
+  //         ...AlertMesg[0],
+  //       });
+  //     } else if (
+  //       dbLanTokUsr?.carbonType !== 'mangrove' &&
+  //       farmerData.expectedProduction == ''
+  //     ) {
+  //       Toast.show({text: `${t('please_give_yeild_size')}`, ...AlertMesg[0]});
+  //     } else if (
+  //       dbLanTokUsr?.carbonType !== 'mangrove' &&
+  //       farmerData.unitProductValue == ''
+  //     ) {
+  //       Toast.show({text: `${t('please_select_yeild_unit')}`, ...AlertMesg[0]});
+  //     } else if (farmerData.cycleStartDate == '') {
+  //       Toast.show({text: 'Please Select Planting Date', ...AlertMesg[0]});
+  //     } else if (farmerData.cycleEndDate == '') {
+  //       Toast.show({text: `${t('select_enddate_first')}`, ...AlertMesg[0]});
+  //     } else if (defaultLand == false) {
+  //       Toast.show({text: 'Please set default unit', ...AlertMesg[0]});
+  //     } else if (convertionLUState == true) {
+  //       Toast.show({
+  //         text: 'Please add the unit equivalent factor to default unit',
+  //         ...AlertMesg[0],
+  //       });
+  //     } else {
+  //       let land_convert_size_value = '';
+  //       if (
+  //         farmerData.unit_value == null ||
+  //         farmerData.unit_value == '' ||
+  //         farmerData.unit_value == undefined
+  //       ) {
+  //         land_convert_size_value = farmerData.land_size * 1;
+  //       } else {
+  //         land_convert_size_value =
+  //           farmerData.land_size * farmerData.unit_value;
+  //       }
+  //       const latlongArrString = JSON.stringify(latlongArr);
+  //       const formDataPlotImg = new FormData();
+  //       const formdata = new FormData();
+  //       formdata.append('plot_no', farmerData.plot_Site_Name);
+  //       formdata.append('terrain_type_id', farmerData.terrainTypeValue);
+  //       formdata.append('lan_type_id', farmerData.landTypeValue);
+  //       formdata.append('soil_type_id', farmerData.soilTypeValue);
+  //       formdata.append('land_unit_id', farmerData.unitValue);
+  //       formdata.append('latitude', latlongArr[0]?.latitude);
+  //       formdata.append('longitude', latlongArr[0]?.longitude);
+  //       formdata.append('land_size', farmerData.land_size);
+  //       formdata.append('land_convert_size', land_convert_size_value);
+  //       formdata.append('crop_season_id', farmerData.productionSeasonValue);
+  //       formdata.append('season_date_fid', farmerData.productionSeasonSdId);
+  //       formdata.append('crop_type_id', farmerData.livelihoodTypeValue);
+  //       formdata.append('crop_name_id', farmerData.produceNameValue);
+  //       formdata.append('crop_variety_id', farmerData.produceVarietyValue);
+  //       formdata.append('latlong_data', latlongArrString);
+  //       formdata.append('user_id', user_id);
+  //       formdata.append('daag_no', farmerData.daag_no);
+  //       formdata.append('khatian_no', farmerData.khatian_no);
+  //       formdata.append('plant_number', farmerData.plant_number);
+  //       formdata.append('jl_no', farmerData.jl_no);
+  //       formdata.append('mouja', farmerData.mouja);
+  //       formdata.append('certified_seed', 'No');
+  //       formdata.append('have_land_title', 'No');
+  //       formdata.append('production_system', farmerData.productionProcessValue);
+  //       formdata.append('have_fertilizer', 'Yes');
+  //       formdata.append('buy_pesticide', 'Yes');
+  //       formdata.append('yield_amount', farmerData.expectedProduction);
+  //       formdata.append('yield_unit', farmerData.unitProductValue);
+  //       formdata.append('sowing_date', farmerData.cycleStartDate);
+  //       formdata.append('harvesting_date', farmerData.cycleEndDate);
+  //       // formdata.append('google_area', farmerData.google_area);
+  //       formdata.append('device_no', farmerData.IOTId);
+  //       formdata.append('device_lat', farmerData.IOTLatlat);
+  //       formdata.append('device_long', farmerData.IOTLatLong);
+  //       if (farmerData.google_area > 0) {
+  //         formdata.append('google_area', farmerData.google_area);
+  //       } else {
+  //         formdata.append('google_area', 0);
+  //       }
+  //       const filterAddressImage = addressProof.filter(
+  //         item => item.name !== '',
+  //       );
+  //       const photoDeletedvalidValues = photoDeletedValue.filter(
+  //         value => value !== undefined && value !== '',
+  //       );
+  //       let formDataDelete = qs.stringify({
+  //         file_delete_ids: photoDeletedvalidValues?.toString(),
+  //       });
+  //       if (userData == 'addUserData' || addPlot == true) {
+  //         addressProof.map((data, index) => {
+  //           if (data.name != '' && data.id == '') {
+  //             formdata.append('plot_image', data);
+  //           }
+  //         });
+  //         // const AddLandCropDetails_res = await axiosPost(
+  //         //   ROUTES.POST.ADD_LAND_CROP_DETAIL({}),
+  //         //   formdata,
+  //         //   token,
+  //         //   false,
+  //         //   { information: `${dbname},${lan_id},${user_id}` },
+  //         // );
+  //         const AddLandCropDetails_res = await AddLandCropDetailsAPI(
+  //           dbname,
+  //           lan_id,
+  //           user_id,
+  //           token,
+  //           formdata,
+  //           '',
+  //           '',
+  //         );
+  //         if (AddLandCropDetails_res?.status === 200) {
+  //           Toast.show({text: t('l_c_add_succ'), ...AlertMesg[0]});
+  //           onTabPress(0);
+  //           // setTimeout(() => {
+  //           //   navigation.navigate('FarmerDashboard');
+  //           // }, 2000);
+  //         } else {
+  //           Toast.show({
+  //             text: AddLandCropDetails_res?.data?.error?.errorMessage,
+  //             ...AlertMesg[0],
+  //           });
+  //         }
+  //       } else {
+  //         var cusCropCyclStartDate = '2004-02-29';
+  //         if (harvested != '') {
+  //           cusCropCyclStartDate = '2004-02-29';
+  //         } else {
+  //           // farmerData.cycleStartDate
+  //           cusCropCyclStartDate = farmerData.crop_cycl_start_date;
+  //         }
+  //         let cusGooglearea = 0;
+  //         if (
+  //           farmerData?.google_area > 0 &&
+  //           farmerData?.google_area != undefined &&
+  //           farmerData?.google_area != 'null'
+  //         ) {
+  //           cusGooglearea = farmerData.google_area;
+  //         } else {
+  //           cusGooglearea = 0;
+  //         }
+  //         let dataToSend = {
+  //           land_rel_id: farmerData.land_rel_id,
+  //           user_id: user_id,
+  //           plot_no: farmerData.plot_Site_Name,
+  //           createdBy: user_id,
+  //           ...(dbLanTokUsr?.carbonType !== 'mangrove' && {
+  //             daag_no: farmerData.daag_no,
+  //           }),
+  //           ...(dbLanTokUsr?.carbonType !== 'mangrove' && {
+  //             khatian_no: farmerData.khatian_no,
+  //           }),
+  //           ...(dbLanTokUsr?.carbonType !== 'mangrove' && {
+  //             jl_no: farmerData.jl_no,
+  //           }),
+  //           plant_number: farmerData.plant_number,
+  //           mouja: farmerData.mouja,
+  //           terrain_type_id: farmerData.terrainTypeValue,
+  //           lan_type_id: farmerData.landTypeValue,
+  //           soil_type_id: farmerData.soilTypeValue,
+  //           land_unit_id: farmerData.unitValue,
+  //           land_size: farmerData.land_size,
+  //           land_convert_size: land_convert_size_value,
+  //           latitude: latlongArr[0]?.latitude,
+  //           longitude: latlongArr[0]?.longitude,
+  //           status: 1,
+  //           crop_season_id: farmerData.productionSeasonValue,
+  //           season_date_fid: farmerData.productionSeasonSdId,
+  //           crop_type_id: farmerData.livelihoodTypeValue,
+  //           crop_name_id: farmerData.produceNameValue,
+  //           crop_variety_id: farmerData.produceVarietyValue,
+  //           sowing_date: farmerData.cycleStartDate,
+  //           harvesting_date: farmerData.cycleEndDate,
+  //           is_primary: 0,
+  //           certified_seed: 'No',
+  //           have_land_title: 'No',
+  //           production_system: farmerData.productionProcessValue,
+  //           have_fertilizer: 'Yes',
+  //           buy_pesticide: 'Yes',
+  //           // crop_cycl_start_date: cusCropCyclStartDate,
+  //           // crop_cycl_start_date: farmerData.cycleStartDate,
+  //           latlong_data: latlongArrString,
+  //           google_area: cusGooglearea,
+  //           plot_image: filterAddressImage,
+  //           ...(dbLanTokUsr?.carbonType !== 'mangrove' && {
+  //             yield_amount: farmerData.expectedProduction,
+  //           }),
+  //           ...(dbLanTokUsr?.carbonType !== 'mangrove' && {
+  //             yield_unit: farmerData.unitProductValue,
+  //           }),
+  //           ...(dbLanTokUsr?.carbonType !== 'mangrove' && {
+  //             device_no: farmerData.IOTId,
+  //           }),
+  //           ...(dbLanTokUsr?.carbonType !== 'mangrove' && {
+  //             device_lat: farmerData.IOTLatlat,
+  //           }),
+  //           ...(dbLanTokUsr?.carbonType !== 'mangrove' && {
+  //             device_long: farmerData.IOTLatLong,
+  //           }),
+  //         };
+  //         if (cusCropCyclStartDate) {
+  //           dataToSend.crop_cycl_start_date = cusCropCyclStartDate;
+  //         }
+  //         let save_data = qs.stringify(dataToSend);
+  //         let updateLandCropdetails_res = {};
+
+  //         if (!historyData) {
+  //           updateLandCropdetails_res = await axiosPut(
+  //             ROUTES.PUT.UPDATE_LAND_CROP_DETAILS({
+  //               land_rel_id: farmerData.land_rel_id,
+  //               crop_rel_id: farmerData.cu_rel_id,
+  //             }),
+  //             dataToSend,
+  //             token,
+  //             true,
+  //             {information: `${dbname},${lan_id},${user_id}`},
+  //           );
+  //         } else {
+  //           console.log(
+  //             '---------------- ADD CROP INPUT API RESPONSE ----------------',
+  //           );
+  //           console.log(JSON.stringify(cropInputRes, null, 2));
+  //         }
+  //         let save_extradata = qs.stringify({
+  //           final_yield_qty: farmerData.final_yield_qty,
+  //           final_yield_unit: farmerData.final_yield_unit,
+  //           plantation_method: farmerData.plantation_method,
+  //           seeding_date: farmerData.seeding_date,
+  //           water_source: farmerData.water_source,
+  //           gap_seeding_firrig: Number(farmerData.gap_seeding_firrig),
+  //           irri_practice: farmerData.irri_practice,
+  //           drying_period_prac: farmerData.drying_period_prac,
+  //           gap_draining_harvest: Number(farmerData.gap_draining_harvest),
+  //           after_harvest_rice_stubble: farmerData.after_harvest_rice_stubble,
+  //           after_harvest_straw: farmerData.after_harvest_straw,
+  //           straw_removed: farmerData.straw_removed,
+  //           straw_incorporate: farmerData.straw_incorporate,
+  //           end_usg_rm_straw: farmerData.end_usg_rm_straw,
+  //         });
+  //         var [setCycleDate] = await Promise.all([
+  //           setCycleDateAPI(
+  //             dbname,
+  //             lan_id,
+  //             user_id,
+  //             token,
+  //             farmerData.cu_rel_id,
+  //             save_extradata,
+  //           ),
+  //         ]);
+
+  //         const finalPayload = formatAmendmentPayload(
+  //           allItems,
+  //           farmerData.cu_rel_id,
+  //         );
+
+  //         // UpdateLandCropdetailsAPI(
+  //         //   dbname,
+  //         //   lan_id,
+  //         //   user_id,
+  //         //   token,
+  //         //   save_data,
+  //         //   farmerData.land_rel_id,
+  //         //   farmerData.cu_rel_id,
+  //         // );
+  //         // if (filterAddressImage.length != 0) {
+  //         let ADD_PLOTI_MGS_API_CALL = false;
+  //         addressProof.map((data, index) => {
+  //           if (data.name != '' && data.id == '' && data.isvalid === 'change') {
+  //             formDataPlotImg.append('plot_image', data);
+  //           }
+  //           if (data.uri != '') {
+  //             ADD_PLOTI_MGS_API_CALL = true;
+  //           }
+  //         });
+  //         formDataPlotImg.append('rel_id', farmerData.land_rel_id);
+  //         const [deletePlotImageAPIRes, addPlotImageAPIRes, cropInputRes] =
+  //           await Promise.all([
+  //             isOnline
+  //               ? deletePlotImageAPI(dbname, lan_id, token, formDataDelete)
+  //               : Promise.resolve(null),
+  //             ADD_PLOTI_MGS_API_CALL
+  //               ? addPlotImageAPI(
+  //                   dbname,
+  //                   lan_id,
+  //                   token,
+  //                   user_id,
+  //                   formDataPlotImg,
+  //                 )
+  //               : Promise.resolve(null),
+  //             addCropInputAPI(dbname, lan_id, token, user_id, finalPayload),
+  //           ]);
+
+  //         if (addPlotImageAPIRes?.data?.error?.errorCode == 400) {
+  //           Alert.alert(
+  //             'File',
+  //             addPlotImageAPIRes.data?.error?.errorMessage,
+  //             [{text: 'OK', onPress: () => console.log(area)}],
+  //             {cancelable: false},
+  //           );
+  //           setIsLoading(false);
+  //           return;
+  //         }
+  //         if (
+  //           statuslevel.label == 'REJECTED' ||
+  //           statuslevel.label == 'PENDING'
+  //         ) {
+  //           let hasFarmerIdDocs = false;
+  //           const formdatauploadFarmerIdAdd = new FormData();
+  //           if (identityProofIdentityPropf[0]?.uri != '') {
+  //             const {uri, type, name} = identityProofIdentityPropf[0];
+  //             formdatauploadFarmerIdAdd.append('farmer_address', {
+  //               uri,
+  //               type,
+  //               name,
+  //             });
+  //             hasFarmerIdDocs = true;
+  //           }
+  //           if (identityProofIdentityPropf[1]?.id == '') {
+  //             const {uri, type, name} = identityProofIdentityPropf[1];
+  //             formdatauploadFarmerIdAdd.append('farmer_identity', {
+  //               uri,
+  //               type,
+  //               name,
+  //             });
+  //             hasFarmerIdDocs = true;
+  //           }
+
+  //           if (hasFarmerIdDocs) {
+  //             formdatauploadFarmerIdAdd.append('rel_id', farmerData.land_rel_id);
+  //             formdatauploadFarmerIdAdd.append('user_id', user_id);
+  //             const resOocUpdate = await uploadFarmerIdAdd(
+  //               dbname,
+  //               lan_id,
+  //               user_id,
+  //               token,
+  //               formdatauploadFarmerIdAdd,
+  //             );
+  //             if (resOocUpdate?.status != 200) {
+  //               Toast.show({
+  //                 text: resOocUpdate?.data?.error?.errorMessage,
+  //                 ...AlertMesg[0],
+  //               });
+  //             }
+  //           }
+  //         }
+  //         if (
+  //           statuslevel.label == 'APPROVED' ||
+  //           statuslevel.label == 'PENDING' ||
+  //           (statuslevel.label == 'CARBON_DOCUMENTS_REJECTED' &&
+  //             carbonFlag == true)
+  //         ) {
+  //           let hasCarbonAgreement = false;
+  //           let hasSignature = false;
+  //           const formdataCarbon = new FormData();
+  //           formdataCarbon.append('rel_id', farmerData.land_rel_id);
+  //           if (
+  //             carboncertificate[0]?.id != undefined &&
+  //             carboncertificate[0]?.id == '' &&
+  //             carboncertificate[0].uri != ''
+  //           ) {
+  //             formdataCarbon.append('carbon_agreement', carboncertificate[0]);
+  //             hasCarbonAgreement = true;
+  //           }
+
+  //           if (
+  //             signature?.id != undefined &&
+  //             signature?.id == '' &&
+  //             signature.uri != ''
+  //           ) {
+  //             hasSignature = true;
+  //             formdataCarbon.append('signature', signature);
+  //           }
+
+  //           if (hasSignature || hasCarbonAgreement) {
+  //             if (!historyData) {
+  //               const carbonRes = await uploadCarbonAgrDocs(
+  //                 dbname,
+  //                 lan_id,
+  //                 token,
+  //                 user_id,
+  //                 formdataCarbon,
+  //               );
+  //             }
+  //           }
+  //         }
+  //         const {plot_status, missing, rejected_documents} =
+  //           addPlotImageAPIRes?.data?.data?.validationResponse || {};
+  //         if (missing?.length > 0) {
+  //           const addressVal = [...addressProof];
+  //           setSelectedTab('PLOT');
+  //           setFarmerData(prev => ({
+  //             ...prev,
+  //             plotRejectComment: missing,
+  //           }));
+  //           setplotStatus({
+  //             label: plot_status,
+  //             value: plot_status,
+  //           });
+  //           setIsLoading(false);
+  //           // const updatedAddressProof = [...addressProof];
+  //           const updatedAddressProof = addressProof.map(data => {
+  //             const isRejected = rejected_documents?.some(
+  //               doc => doc.file_title === data.fileName,
+  //             );
+
+  //             return {
+  //               fileName: data.fileName,
+  //               id: '',
+  //               isvalid: data.uri === '' ? true : isRejected,
+  //               name: data.fileName,
+  //               type: data.type,
+  //               uri: data.uri,
+  //               value: '',
+  //             };
+  //           });
+  //           setAddressProof(updatedAddressProof);
+  //           scrollToTop();
+  //           Toast.show({text: missing, ...AlertMesg[0]});
+  //           setIsLoading(false);
+  //           return;
+  //         } else {
+  //           onTabPress(0);
+  //         }
+  //         if (!historyData) {
+  //           if (updateLandCropdetails_res?.status === 200) {
+  //             removesetLocation();
+
+  //             Toast.show({text: t('l_c_update_succ'), ...AlertMesg[0]});
+  //             onTabPress(0);
+  //             // setTimeout(() => {
+  //             //   navigation.navigate('FarmerDashboard');
+  //             // }, 2000);
+  //           } else {
+  //             setIsLoading(false);
+  //             Toast.show({
+  //               text: updateLandCropdetails_res?.data?.error?.errorMessage,
+  //               ...AlertMesg[0],
+  //             });
+  //           }
+  //         } else {
+  //           if (cropInputRes?.status === 200) {
+  //             removesetLocation();
+  //             Toast.show({text: t('l_c_update_succ'), ...AlertMesg[0]});
+  //             onTabPress(0);
+  //           } else {
+  //             setIsLoading(false);
+  //             Toast.show({
+  //               text: cropInputRes?.data?.error?.errorMessage,
+  //               ...AlertMesg[0],
+  //             });
+  //           }
+  //         }
+  //         setIsLoading(false);
+  //       }
+  //     }
+  //   } catch (error) {
+  //     // console.error(error)
+  //     Toast.show({
+  //       text: error,
+  //       ...AlertMesg[0],
+  //     });
+  //   }
+  // }, [
+  //   farmerData,
+  //   location,
+  //   carboncertificate,
+  //   signature,
+  //   addressProof,
+  //   identityProofIdentityPropf,
+  //   allItems,
+  // ]);
   useEffect(() => {
     if (plotSiteUserLandDetails.length != 0) {
       if (dataProps?.plot_no != undefined) {
@@ -1983,7 +2515,7 @@ const FarmerLiveHood = ({
             crop_name_id: '',
           }),
           '',
-          {information: `${dbname},${lan_id}`},
+          { information: `${dbname},${lan_id}` },
         ),
         // // ProductionSeasonAndApi(dbname, lan_id, ''),
 
@@ -2015,8 +2547,8 @@ const FarmerLiveHood = ({
       setPlotId(findData.value);
       if (getPlotDoc?.status == 200) {
         //basudev
-        const {count} = getPlotDoc?.data?.data;
-        const {plot_img, landUserImgs} = getPlotDoc?.data?.data?.rows[0] || {};
+        const { count } = getPlotDoc?.data?.data;
+        const { plot_img, landUserImgs } = getPlotDoc?.data?.data?.rows[0] || {};
         const values = [...addressProof];
         const carbonCertificateValues = [...carboncertificate];
         const filteredPlotImages = plot_img.filter(
@@ -2145,16 +2677,16 @@ const FarmerLiveHood = ({
         plotSiteUserLandDetails.map(async (dataLandDetails, index) => {
           if (dataLandDetails?.rel_id == findData.value) {
             if (
-              dataLandDetails?.status_level == 'APPROVED' ||
+              dataLandDetails?.plot_status == 'APPROVED' ||
               // dataLandDetails?.status_level == 'CARBON_DOCUMENTS_SUBMITTED' ||
-              dataLandDetails?.status_level == 'CARBON_DOCUMENTS_APPROVED' ||
-              dataLandDetails?.status_level == 'CARBON_DOCUMENTS_REJECTED'
+              dataLandDetails?.plot_status == 'CARBON_DOCUMENTS_APPROVED' ||
+              dataLandDetails?.plot_status == 'CARBON_DOCUMENTS_REJECTED'
             ) {
               Alert.alert(
                 'Note',
                 'You will not be able to edit Geo Locations, Plot/Site Size and Land Record Documents.',
-                [{text: 'OK', onPress: () => console.log('OK Pressed')}],
-                {cancelable: false},
+                [{ text: 'OK', onPress: () => console.log('OK Pressed') }],
+                { cancelable: false },
               );
             }
             setplotStatus(prev => ({
@@ -2170,6 +2702,7 @@ const FarmerLiveHood = ({
               if (new Date() < new Date(data.harvesting_date) != true) {
                 setModalVisible(true);
                 setOutofRange(false);
+                setSubmitEnable(false);
               } else {
                 setEdit(true);
               }
@@ -2188,7 +2721,7 @@ const FarmerLiveHood = ({
             if (landUnitsquareMetre?.[0]?.defined_unit_value) {
               setArea(
                 Number(landUnitsquareMetre?.[0]?.defined_unit_value) *
-                  Number(data.land_info?.google_area),
+                Number(data.land_info?.google_area),
               );
             } else {
               setArea(data.land_info?.google_area);
@@ -2224,13 +2757,11 @@ const FarmerLiveHood = ({
                 unit: dataLandDetails?.land_unit?.name,
                 unitValue: dataLandDetails?.land_unit?.fid,
 
-                productionSeason: `${
-                  dataProps?.plot_crops[0]?.cropSeasonTime?.season_info?.name
-                }${
-                  dataProps?.plot_crops[0]?.cropSeasonTime?.year
+                productionSeason: `${dataProps?.plot_crops[0]?.cropSeasonTime?.season_info?.name
+                  }${dataProps?.plot_crops[0]?.cropSeasonTime?.year
                     ? '(' + dataProps?.plot_crops[0]?.cropSeasonTime?.year + ')'
                     : ''
-                }`,
+                  }`,
 
                 productionSeasonValue:
                   dataProps?.plot_crops[0]?.cropSeasonTime?.season_fid,
@@ -2315,11 +2846,10 @@ const FarmerLiveHood = ({
                 soilTypeValue: dataLandDetails?.soil_type?.fid,
                 unit: dataLandDetails?.land_unit?.name,
                 unitValue: dataLandDetails?.land_unit?.fid,
-                productionSeason: `${data?.crop_season?.name}  ${
-                  data?.cropSeasonTime?.year
+                productionSeason: `${data?.crop_season?.name}  ${data?.cropSeasonTime?.year
                     ? '(' + data?.cropSeasonTime?.year + ')'
                     : ''
-                }`,
+                  }`,
                 productionSeasonValue: data?.crop_season?.fid,
                 productionSeasonSdId: data?.season_date_fid,
                 livelihoodType: data?.crop_type?.name,
@@ -2341,31 +2871,31 @@ const FarmerLiveHood = ({
                 ConvertedreportedLandsize:
                   Number(dataLandDetails?.land_unit?.defined_unit_value) *
                   Number(dataLandDetails?.land_size),
-                  final_yield_qty: data?.final_yield_qty,
-                  final_yield_unit: data?.final_yield_unit,
-                  plantation_method: data?.plantation_method,
-                  seeding_date: data?.seeding_date,
-                  water_source: data?.water_source,
-                  gap_seeding_firrig: String(data?.gap_seeding_firrig ?? ''),
-                  irri_practice: data?.irri_practice,
-                  drying_period_prac: data?.drying_period_prac,
-                  gap_draining_harvest: String(
-                    data?.gap_draining_harvest ?? '',
-                  ),
-                  after_harvest_rice_stubble: data?.after_harvest_rice_stubble,
-                  after_harvest_straw: data?.after_harvest_straw,
-                  straw_removed: data?.straw_removed,
-                  straw_incorporate: data?.straw_incorporate,
-                  end_usg_rm_straw: data?.end_usg_rm_straw,
+                final_yield_qty: data?.final_yield_qty,
+                final_yield_unit: data?.final_yield_unit,
+                plantation_method: data?.plantation_method,
+                seeding_date: data?.seeding_date,
+                water_source: data?.water_source,
+                gap_seeding_firrig: String(data?.gap_seeding_firrig ?? ''),
+                irri_practice: data?.irri_practice,
+                drying_period_prac: data?.drying_period_prac,
+                gap_draining_harvest: String(
+                  data?.gap_draining_harvest ?? '',
+                ),
+                after_harvest_rice_stubble: data?.after_harvest_rice_stubble,
+                after_harvest_straw: data?.after_harvest_straw,
+                straw_removed: data?.straw_removed,
+                straw_incorporate: data?.straw_incorporate,
+                end_usg_rm_straw: data?.end_usg_rm_straw,
               }));
               fetchAndGroupPestDetails(data?.cu_rel_id);
             }
-             produceNameAPI(
-                dbname,
-                lan_id,
-                data?.crop_type?.fid,
-                data?.crop_name?.fid,
-              );
+            produceNameAPI(
+              dbname,
+              lan_id,
+              data?.crop_type?.fid,
+              data?.crop_name?.fid,
+            );
             const seasonData = await axiosGet(
               ROUTES.GET.PRODUCE_SEASON({
                 crop_name_fid: data?.crop_name?.fid,
@@ -2472,9 +3002,9 @@ const FarmerLiveHood = ({
               };
             } else {
               if (agri_land_user_latlongs[0] == undefined) {
-                values[index + 1] = {latitude: '', longitude: ''};
+                values[index + 1] = { latitude: '', longitude: '' };
               } else {
-                values[index] = {latitude: '', longitude: ''};
+                values[index] = { latitude: '', longitude: '' };
               }
             }
           });
@@ -2511,9 +3041,9 @@ const FarmerLiveHood = ({
         }
         //basudev out of range
         if (agri_land_user_latlongs.length > 1) {
-          const {latitude, longitude} = coords;
+          const { latitude, longitude } = coords;
           const is20Meters = isWithin20Meters(
-            {latitude, longitude},
+            { latitude, longitude },
             agri_land_user_latlongs,
             40,
           );
@@ -2536,10 +3066,10 @@ const FarmerLiveHood = ({
         const productSeasonresResArr = [];
         const livelihoodTypeArr = [];
         productSeasonresRes.data.data?.crop_season?.map((data, index) => {
-          productSeasonresResArr.push({value: data.fid, label: data.name});
+          productSeasonresResArr.push({ value: data.fid, label: data.name });
         });
         productSeasonresRes.data.data?.crop_type?.map((data, index) => {
-          livelihoodTypeArr.push({value: data.fid, label: data.name});
+          livelihoodTypeArr.push({ value: data.fid, label: data.name });
         });
         // setProductionSeason(productSeasonresResArr);
         setLivelihoodType(livelihoodTypeArr);
@@ -2559,11 +3089,11 @@ const FarmerLiveHood = ({
     setPreviousPlotLatlong([]);
     setArea(0);
     setPlotEdit(true);
-    setstatuslevel({label: '', value: ''});
-    setplotStatus({label: '', value: ''});
+    setstatuslevel({ label: '', value: '' });
+    setplotStatus({ label: '', value: '' });
   };
   const handleAddUserData = (name, data) => {
-    setFarmerData(prev => ({...prev, [`${name}`]: data}));
+    setFarmerData(prev => ({ ...prev, [`${name}`]: data }));
   };
   const handleAddUserDataland_size = useCallback(
     text => {
@@ -2577,7 +3107,7 @@ const FarmerLiveHood = ({
   );
   const handleAddDataUnit = useCallback(
     item => {
-      const {label, value} = item;
+      const { label, value } = item;
       let selectUnitValue = '';
       if (farmerData.unit_valueArr != '') {
         JSON.parse(farmerData.unit_valueArr).map((data, index) => {
@@ -2599,109 +3129,109 @@ const FarmerLiveHood = ({
     [farmerData.land_size],
   );
   const handleAddUserDataPlot = useCallback(text => {
-    setFarmerData(prev => ({...prev, ['plot_Site_Name']: text}));
+    setFarmerData(prev => ({ ...prev, ['plot_Site_Name']: text }));
   }, []);
   const handleAddUserDataDaag = useCallback(text => {
-    setFarmerData(prev => ({...prev, ['daag_no']: text}));
+    setFarmerData(prev => ({ ...prev, ['daag_no']: text }));
   }, []);
   const handleAddUserDataKKhatian = useCallback(text => {
-    setFarmerData(prev => ({...prev, ['khatian_no']: text}));
+    setFarmerData(prev => ({ ...prev, ['khatian_no']: text }));
   }, []);
   const handleAddUserDataPlanNumber = useCallback(text => {
-    setFarmerData(prev => ({...prev, ['plant_number']: text}));
+    setFarmerData(prev => ({ ...prev, ['plant_number']: text }));
   }, []);
   const handleAddUserDataJLNo = useCallback(text => {
-    setFarmerData(prev => ({...prev, ['jl_no']: text}));
+    setFarmerData(prev => ({ ...prev, ['jl_no']: text }));
   }, []);
   const handleAddUserDataMouja = useCallback(text => {
-    setFarmerData(prev => ({...prev, ['mouja']: text}));
+    setFarmerData(prev => ({ ...prev, ['mouja']: text }));
   }, []);
   const handleAddUserDataYield = useCallback(text => {
-    setFarmerData(prev => ({...prev, ['yield']: text}));
+    setFarmerData(prev => ({ ...prev, ['yield']: text }));
   }, []);
- const handleAddUserDataPlantationMethod = useCallback(item => {
-      const {label, value} = item;
-     setFarmerData(prev => ({
-       ...prev,
-       plantation_method: value,
-       plantation_methodlabel: label,
-     }));
-   }, []);
+  const handleAddUserDataPlantationMethod = useCallback(item => {
+    const { label, value } = item;
+    setFarmerData(prev => ({
+      ...prev,
+      plantation_method: value,
+      plantation_methodlabel: label,
+    }));
+  }, []);
 
- const handleAddUserDataWaterSource = useCallback(item => {
-      const {label, value} = item;
-     setFarmerData(prev => ({
-       ...prev,
-       water_source: value,
-       water_sourcelabel: label,
-     }));
-   }, []);
+  const handleAddUserDataWaterSource = useCallback(item => {
+    const { label, value } = item;
+    setFarmerData(prev => ({
+      ...prev,
+      water_source: value,
+      water_sourcelabel: label,
+    }));
+  }, []);
   const handleAddUserDataGapSeedingFirrig = useCallback(text => {
     if (text === '' || numericRegex.test(text)) {
-      setFarmerData(prev => ({...prev, ['gap_seeding_firrig']: text}));
+      setFarmerData(prev => ({ ...prev, ['gap_seeding_firrig']: text }));
     }
   }, []);
-   const handleAddUserDataIrriPractice = useCallback(item => {
-     
-      const {label, value} = item;
-      setFarmerData(prev => ({
-        ...prev,
-        irri_practice: value,
-        irri_practicelabel: label,
-      }));
-    }, []);
+  const handleAddUserDataIrriPractice = useCallback(item => {
+
+    const { label, value } = item;
+    setFarmerData(prev => ({
+      ...prev,
+      irri_practice: value,
+      irri_practicelabel: label,
+    }));
+  }, []);
 
   const handleAddUserDataDryingPeriodPrac = useCallback(text => {
-    setFarmerData(prev => ({...prev, ['drying_period_prac']: text}));
+    setFarmerData(prev => ({ ...prev, ['drying_period_prac']: text }));
   }, []);
   const handleAddUserDataGapDrainingHarvest = useCallback(text => {
     if (text === '' || numericRegex.test(text)) {
-      setFarmerData(prev => ({...prev, ['gap_draining_harvest']: text}));
+      setFarmerData(prev => ({ ...prev, ['gap_draining_harvest']: text }));
     }
   }, []);
   const handleAddUserDataAfterHarvestRiceStubble = useCallback(item => {
-      // setFarmerData(prev => ({...prev, ['after_harvest_rice_stubble']: text}));
-       const {label, value} = item;
-      setFarmerData(prev => ({
-        ...prev,
-        after_harvest_rice_stubble: value,
-        after_harvest_rice_stubblelabel: label,
-      }));
-    }, []);
-    const handleAddUserDataAfterHarvestStraw = useCallback(item => {
-      // setFarmerData(prev => ({...prev, ['after_harvest_straw']: text}));
-       const {label, value} = item;
-      setFarmerData(prev => ({
-        ...prev,
-        after_harvest_straw: value,
-        after_harvest_strawlabel: label,
-      }));
-    }, []);
+    // setFarmerData(prev => ({...prev, ['after_harvest_rice_stubble']: text}));
+    const { label, value } = item;
+    setFarmerData(prev => ({
+      ...prev,
+      after_harvest_rice_stubble: value,
+      after_harvest_rice_stubblelabel: label,
+    }));
+  }, []);
+  const handleAddUserDataAfterHarvestStraw = useCallback(item => {
+    // setFarmerData(prev => ({...prev, ['after_harvest_straw']: text}));
+    const { label, value } = item;
+    setFarmerData(prev => ({
+      ...prev,
+      after_harvest_straw: value,
+      after_harvest_strawlabel: label,
+    }));
+  }, []);
 
 
   const handleAddUserDataStrawRemoved = useCallback(text => {
     if (text === '' || numericRegex.test(text)) {
-      setFarmerData(prev => ({...prev, ['straw_removed']: text}));
+      setFarmerData(prev => ({ ...prev, ['straw_removed']: text }));
     }
   }, []);
   const handleAddUserDataStrawIncorporate = useCallback(text => {
     if (text === '' || numericRegex.test(text)) {
-      setFarmerData(prev => ({...prev, ['straw_incorporate']: text}));
+      setFarmerData(prev => ({ ...prev, ['straw_incorporate']: text }));
     }
   }, []);
   const handleAddUserDataEndUsgRmStraw = useCallback(item => {
-      // setFarmerData(prev => ({...prev, ['end_usg_rm_straw']: text}));
-      const {label, value} = item;
-      setFarmerData(prev => ({
-        ...prev,
-        end_usg_rm_straw: value,
-        end_usg_rm_strawlabel: label,
-      }));
-    }, []);
+    // setFarmerData(prev => ({...prev, ['end_usg_rm_straw']: text}));
+    const { label, value } = item;
+    setFarmerData(prev => ({
+      ...prev,
+      end_usg_rm_straw: value,
+      end_usg_rm_strawlabel: label,
+    }));
+  }, []);
 
   const handleAddDataYieldUnitProduct = useCallback(text => {
     if (text === '' || numericRegex.test(text)) {
-      setFarmerData(prev => ({...prev, ['expectedProduction']: text}));
+      setFarmerData(prev => ({ ...prev, ['expectedProduction']: text }));
     }
   }, []);
   const handleAddUserDataFinalYield = useCallback(text => {
@@ -2713,9 +3243,9 @@ const FarmerLiveHood = ({
       }));
     }
   }, []);
-const handleAddUserDataFinalYieldUnit = useCallback(item => {
+  const handleAddUserDataFinalYieldUnit = useCallback(item => {
     // setFarmerData(prev => ({...prev, ['final_yield_unit']: text}));
-     const {label, value} = item;
+    const { label, value } = item;
     setFarmerData(prev => ({
       ...prev,
       final_yield_unit: value,
@@ -2723,7 +3253,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
     }));
   }, []);
   const handleAddDataTerrainType = useCallback(item => {
-    const {label, value} = item;
+    const { label, value } = item;
     setFarmerData(prev => ({
       ...prev,
       terrainType: label,
@@ -2732,7 +3262,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
     livelihoodTypeAPI(dbname, lan_id, value, '');
   }, []);
   const handleAddDataLandType = useCallback(item => {
-    const {label, value} = item;
+    const { label, value } = item;
     setFarmerData(prev => ({
       ...prev,
       landType: label,
@@ -2740,7 +3270,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
     }));
   }, []);
   const handleAddDataSoilType = useCallback(item => {
-    const {label, value} = item;
+    const { label, value } = item;
     setFarmerData(prev => ({
       ...prev,
       soilType: label,
@@ -2766,9 +3296,9 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
         'CARBON_DOCUMENTS_REJECTED',
       ].includes(statuslevel.label)
     ) {
-      const {latitude, longitude} = event.nativeEvent.coordinate;
+      const { latitude, longitude } = event.nativeEvent.coordinate;
       const groupedData = groupByRelId(nearPolData);
-      setNewPolygon([...newPolygon, {latitude, longitude, editing: true}]);
+      setNewPolygon([...newPolygon, { latitude, longitude, editing: true }]);
     }
   };
   // GRQ-1132
@@ -2815,7 +3345,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
         if (landUnitsquareMetre?.[0]?.defined_unit_value) {
           setArea(
             Number(landUnitsquareMetre?.[0]?.defined_unit_value) *
-              geolib.getAreaOfPolygon(newPolygon),
+            geolib.getAreaOfPolygon(newPolygon),
           );
         } else {
           setArea(geolib.getAreaOfPolygon(newPolygon));
@@ -2834,7 +3364,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
         if (landUnitsquareMetre?.[0]?.defined_unit_value) {
           setArea(
             Number(landUnitsquareMetre?.[0]?.defined_unit_value) *
-              geolib.getAreaOfPolygon(newPolygon),
+            geolib.getAreaOfPolygon(newPolygon),
           );
         } else {
           setArea(geolib.getAreaOfPolygon(newPolygon));
@@ -2843,8 +3373,8 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
         Alert.alert(
           'Overlap Detected',
           'Coordinates are overlapping',
-          [{text: 'OK', onPress: () => console.log('OK Pressed')}],
-          {cancelable: false},
+          [{ text: 'OK', onPress: () => console.log('OK Pressed') }],
+          { cancelable: false },
         );
       }
     } else {
@@ -2863,7 +3393,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
     }
   };
   const clearNewPolygon = () => {
-    setFarmerData({...farmerData, google_area: 0});
+    setFarmerData({ ...farmerData, google_area: 0 });
     if (userData == 'addUserData' || addPlot == true) {
       setNewPolygon([]);
       // setPolygons([]);
@@ -2914,16 +3444,16 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
   // GRQ-1135
   const removesetLocation = () => {
     setLocation([
-      {latitude: '', longitude: ''},
+      { latitude: '', longitude: '' },
       // {latitude: '', longitude: ''},
       // {latitude: '', longitude: ''},
     ]);
     setAddressProof([
-      {uri: '', name: '', type: '', fileName: '', id: ''},
-      {uri: '', name: '', type: '', fileName: '', id: ''},
-      {uri: '', name: '', type: '', fileName: '', id: ''},
-      {uri: '', name: '', type: '', fileName: '', id: ''},
-      {uri: '', name: '', type: '', fileName: '', id: ''},
+      { uri: '', name: '', type: '', fileName: '', id: '' },
+      { uri: '', name: '', type: '', fileName: '', id: '' },
+      { uri: '', name: '', type: '', fileName: '', id: '' },
+      { uri: '', name: '', type: '', fileName: '', id: '' },
+      { uri: '', name: '', type: '', fileName: '', id: '' },
     ]);
     setPhotoDeletedValue([]);
   };
@@ -2957,7 +3487,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
 
   const handleIOTId = useCallback(async text => {
     try {
-      setFarmerData(prev => ({...prev, IOTId: text}));
+      setFarmerData(prev => ({ ...prev, IOTId: text }));
     } catch (error) {
       console.log('Error in handleIOTId', error);
     }
@@ -2965,7 +3495,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
   const handleCurrentLatLongIOT = useCallback(async () => {
     try {
       // const { latitude, longitude } = coords || {};
-      const {latitude, longitude} = await getHighAccuracyLocation();
+      const { latitude, longitude } = await getHighAccuracyLocation();
 
       setFarmerData(prev => ({
         ...prev,
@@ -2987,7 +3517,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
     );
   };
   const handleRegionChangeComplete = async newRegion => {
-    const {latitude, longitude} = newRegion;
+    const { latitude, longitude } = newRegion;
     regionRef.current = newRegion;
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
@@ -3040,6 +3570,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
     }, 3000);
   };
   const [InputTextFormEdit, setInputTextFormEdit] = useState(true);
+
   useEffect(() => {
     if (
       (harvested === '' && statuslevel.label === '') ||
@@ -3080,16 +3611,50 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
       );
     }
   }, [statuslevel.label, harvested]);
+  const handlePhotoDeleted = async (img_id) => {
+    try {
+      if (img_id) {
+ 
+      setIsLoading(true);
+      const formBody = new URLSearchParams({
+        file_delete_ids: String(img_id),
+      }).toString();
+
+      const markPhotoDeletedRes = await axiosDelete(
+        ROUTES.DELETE.DEL_PLOT_IMG(),
+        token,
+        {
+          information: `${dbname},${lan_id}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        formBody,
+        null
+      );
+
+      if (markPhotoDeletedRes?.status === 200) {
+        Toast.show({
+          text: 'Photo deleted successfully',
+          ...{ ...AlertMesg[0], position: 'bottom' },
+        });
+        setPhotoDeletedValue([]);
+      }
+    }
+    } catch (error) {
+      console.error('Error marking photo as deleted:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
   return (
     <MyErrorBoundary>
-    <DatePickerComp
-          openDate={seddingData}
-          newDate={minStartDate}
-          minimumDate={minStartDate}
-          maximumDate={maxHarvestDate}
-          setOpenDate={setseddingData}
-          handleDatePicker={handleseedDatePicker}
-        />
+      <DatePickerComp
+        openDate={seddingData}
+        newDate={minStartDate}
+        minimumDate={minStartDate}
+        maximumDate={maxHarvestDate}
+        setOpenDate={setseddingData}
+        handleDatePicker={handleseedDatePicker}
+      />
       <DatePickerComp
         openDate={penCycleStart}
         newDate={minStartDate}
@@ -3142,7 +3707,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
         }}
         showsVerticalScrollIndicator={false}
         ref={scrollViewRef}>
-        <View style={{marginBottom: 40}}>
+        <View style={{ marginBottom: 40 }}>
           {statuslevel.label == 'REJECTED' && (
             <View
               style={{
@@ -3199,9 +3764,9 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                     onChangeText={handleAddUserDataDaag}
                     editable={
                       statuslevel.label == 'APPROVED' ||
-                      statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED' ||
-                      statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
-                      statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
+                        statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED' ||
+                        statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
+                        statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
                         ? false
                         : true
                     }
@@ -3212,9 +3777,9 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                     onChangeText={handleAddUserDataKKhatian}
                     editable={
                       statuslevel.label == 'APPROVED' ||
-                      statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED' ||
-                      statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
-                      statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
+                        statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED' ||
+                        statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
+                        statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
                         ? false
                         : true
                     }
@@ -3228,9 +3793,9 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                 onChangeText={handleAddUserDataPlanNumber}
                 editable={
                   statuslevel.label == 'APPROVED' ||
-                  statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED' ||
-                  statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
-                  statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
+                    statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED' ||
+                    statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
+                    statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
                     ? false
                     : true
                 }
@@ -3243,9 +3808,9 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                   onChangeText={handleAddUserDataJLNo}
                   editable={
                     statuslevel.label == 'APPROVED' ||
-                    statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED' ||
-                    statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
-                    statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
+                      statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED' ||
+                      statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
+                      statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
                       ? false
                       : true
                   }
@@ -3260,9 +3825,9 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                   onChangeText={handleAddUserDataMouja}
                   editable={
                     statuslevel.label == 'APPROVED' ||
-                    statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED' ||
-                    statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
-                    statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
+                      statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED' ||
+                      statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
+                      statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
                       ? false
                       : true
                   }
@@ -3293,7 +3858,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                 val={farmerData.soilType}
               />
               <View style={styles.plotSiteUnit}>
-                <View style={{width: '45%'}}>
+                <View style={{ width: '45%' }}>
                   <InputTextForm
                     label={t('pre_land_size')}
                     required={true}
@@ -3301,16 +3866,16 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                     onChangeText={handleAddUserDataland_size}
                     editable={
                       statuslevel.label == 'APPROVED' ||
-                      //  ||statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED'
-                      statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
-                      statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
+                        //  ||statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED'
+                        statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
+                        statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
                         ? false
                         : true
                     }
                     keyboardType="number-pad"
                   />
                 </View>
-                <View style={{width: '45%'}}>
+                <View style={{ width: '45%' }}>
                   <DropdownForm
                     label={t('select_unit')}
                     required={true}
@@ -3319,8 +3884,8 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                     val={farmerData.unit}
                     disable={
                       plotStatus.label == 'APPROVED' ||
-                      statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED' ||
-                      statuslevel.label == 'CARBON_DOCUMENTS_APPROVED'
+                        statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED' ||
+                        statuslevel.label == 'CARBON_DOCUMENTS_APPROVED'
                         ? true
                         : false
                     }
@@ -3331,10 +3896,9 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                 <InputTextForm
                   label={
                     t('Converted reported Land size ') +
-                    `${
-                      landAreaUnit?.[0]?.defined_unit_value
-                        ? '(' + landAreaUnit?.[0]?.unit_name + ')'
-                        : '(Square meter)'
+                    `${landAreaUnit?.[0]?.defined_unit_value
+                      ? '(' + landAreaUnit?.[0]?.unit_name + ')'
+                      : '(Square meter)'
                     }`
                   }
                   value={farmerData?.ConvertedreportedLandsize.toString()}
@@ -3344,7 +3908,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
               )}
               {dbLanTokUsr?.carbonType !== 'mangrove' && (
                 <>
-                  <View style={{marginTop: 10}}>
+                  <View style={{ marginTop: 10 }}>
                     <InputTextForm
                       label={t('enter_iot_device_id')}
                       onChangeText={handleIOTId}
@@ -3399,7 +3963,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
               )}
               {dbLanTokUsr?.carbonType !== 'mangrove' && (
                 <>
-                  <View style={{marginTop: 15}}>
+                  <View style={{ marginTop: 15 }}>
                     <ProofAndIdentityPropfComp
                       identityProofIdentityPropf={identityProofIdentityPropf}
                       t={t}
@@ -3412,21 +3976,21 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                       status_level={statuslevel.label}
                       InputTextFormEdit={
                         statuslevel.label == 'PENDING' ||
-                        statuslevel.label == 'REJECTED'
+                          statuslevel.label == 'REJECTED'
                           ? true
                           : false
                       }
                       disable={
                         statuslevel.label == 'APPROVED' ||
-                        // ||
-                        // statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED'
-                        statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
-                        statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
+                          // ||
+                          // statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED'
+                          statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
+                          statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
                           ? false
                           : statuslevel.label == 'PENDING' ||
                             statuslevel.label == 'REJECTED'
-                          ? false
-                          : true
+                            ? false
+                            : true
                       }
                       farmerName={loginUser_data?.userName}
                       ai_camera_id_proof={dbLanTokUsr?.ai_camera_id_proof}
@@ -3443,18 +4007,19 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                     loginUser_data={loginUser_data}
                     disable={
                       statuslevel.label == 'APPROVED' ||
-                      // || statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED'
-                      statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
-                      statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
+                        // || statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED'
+                        statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
+                        statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
                         ? false
                         : statuslevel.label == 'PENDING' ||
                           statuslevel.label == 'REJECTED'
-                        ? false
-                        : true
+                          ? false
+                          : true
                     }
                     InputTextFormEdit={InputTextFormEdit}
                     allowAddMore={true}
                     is_id_proof={identityProofIdentityPropf}
+                    handlePhotoDeleted={handlePhotoDeleted}
                   />
                 </>
               )}
@@ -3463,10 +4028,9 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                 <InputTextForm
                   label={
                     t('Calculated Map Area ') +
-                    `${
-                      landAreaUnit?.[0]?.defined_unit_value
-                        ? '(' + landAreaUnit?.[0]?.unit_name + ')'
-                        : '(Square meter)'
+                    `${landAreaUnit?.[0]?.defined_unit_value
+                      ? '(' + landAreaUnit?.[0]?.unit_name + ')'
+                      : '(Square meter)'
                     }`
                   }
                   value={area.toString()}
@@ -3497,11 +4061,11 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                           <TouchableOpacity
                             onPress={() =>
                               data?.latitude != 10 &&
-                              data?.latitude.length != ''
+                                data?.latitude.length != ''
                                 ? ''
                                 : dataProps.label != 'APPROVED'
-                                ? handleCurrentLatLong(index)
-                                : ''
+                                  ? handleCurrentLatLong(index)
+                                  : ''
                             }
                             style={styles.locationStatusInactive}>
                             <MaterialIcons
@@ -3517,11 +4081,11 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                           <TouchableOpacity
                             onPress={() =>
                               data?.latitude != 10 &&
-                              data?.latitude.length != ''
+                                data?.latitude.length != ''
                                 ? ''
                                 : dataProps.label != 'APPROVED'
-                                ? handleCurrentLatLong(index)
-                                : ''
+                                  ? handleCurrentLatLong(index)
+                                  : ''
                             }
                             style={styles.locationStatusInactive}>
                             <MaterialIcons
@@ -3573,9 +4137,9 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                 statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
                 statuslevel.label === 'CARBON_DOCUMENTS_REJECTED' ||
                 statuslevel.label == 'CARBON_DOCUMENTS_REJECTED') &&
-              carbonFlag == true &&
-              dbLanTokUsr?.carbonType !== 'mangrove' ? (
-                <View style={{marginTop: 15}}>
+                carbonFlag == true &&
+                dbLanTokUsr?.carbonType !== 'mangrove' ? (
+                <View style={{ marginTop: 15 }}>
                   <CarbonCertificate
                     identityProofIdentityPropf={carboncertificate}
                     t={t}
@@ -3589,17 +4153,17 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
                     }
                     disable={
                       statuslevel.label == 'APPROVED' ||
-                      statuslevel.label == 'PENDING'
+                        statuslevel.label == 'PENDING'
                         ? true
                         : //  statuslevel.label == 'CARBON_DOCUMENTS_SUBMITTED' ||
                         statuslevel.label == 'CARBON_DOCUMENTS_APPROVED' ||
                           statuslevel.label === 'CARBON_DOCUMENTS_REJECTED'
-                        ? false
-                        : true
+                          ? false
+                          : true
                     }
                     InputTextFormEdit={
                       statuslevel.label == 'APPROVED' ||
-                      statuslevel.label == 'PENDING'
+                        statuslevel.label == 'PENDING'
                         ? true
                         : false
                     }
@@ -3689,23 +4253,29 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
               handleAddDataYieldUnitProduct={handleAddDataYieldUnitProduct}
               historyData={historyData}
               carbonType={dbLanTokUsr?.carbonType}
-              organicAmendment={organicAmendment}
-                fertilizer={fertilizer}
-                pesticide={pesticide}
-                plantationMethod={plantationMethod}
-                waterSource={waterSource}
-                irrigationPractice={irrigationPractice}
-                riceStubble={riceStubble}
-                doStraw={doStraw}
-                removedStraw={removedStraw}
-                handleAmendmentTypes={handleAmendmentTypes}
-                amendmentUnit={amendmentUnit}
-                handleAmendmentUnit={handleAmendmentUnit}
+              // organicAmendment={organicAmendment}
+              //   fertilizer={fertilizer}
+              //   pesticide={pesticide}
+              //   plantationMethod={plantationMethod}
+              //   waterSource={waterSource}
+              //   irrigationPractice={irrigationPractice}
+              //   riceStubble={riceStubble}
+              //   doStraw={doStraw}
+              //   removedStraw={removedStraw}
+              handleAmendmentTypes={handleAmendmentTypes}
+              // amendmentUnit={amendmentUnit}
+              handleAmendmentUnit={handleAmendmentUnit}
+              token={token}
+              dbname={dbname}
+              lan_id={lan_id}
+              user_id={user_id}
+              farmeruserID={user_id}
+              setIsLoading={setIsLoading}
             />
           )}
         </View>
       </ScrollView>
-      {selectedTab === 'CROP' && (
+      {selectedTab === 'CROP' && submitEnable == true && (
         <ButtonForm
           label={t('submit')}
           onPress={() => handleUserListUpdate()}
@@ -3735,7 +4305,7 @@ const handleAddUserDataFinalYieldUnit = useCallback(item => {
           }
         }}
         overlayColor="rgba(22, 17, 17, 0.35)"
-        distanceToEdge={{vertical: 80, horizontal: 25}}
+        distanceToEdge={{ vertical: 80, horizontal: 25 }}
       />
       {/* ) : 
       <TouchableOpacity

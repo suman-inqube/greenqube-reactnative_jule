@@ -15,6 +15,8 @@ import {
 } from 'react-native';
 import {Colors, Fonts} from '../../utils/Constants';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { axiosGet } from '../../utils/api';
+import { ROUTES } from '../../utils/Routes';
 
 const FarmerCropData = ({
   t,
@@ -73,22 +75,96 @@ const FarmerCropData = ({
   handleAddDataYieldUnitProduct,
   historyData,
   carbonType,
-  organicAmendment,
-  fertilizer,
-  pesticide,
-  plantationMethod,
-  waterSource,
-  irrigationPractice,
-  riceStubble,
-  doStraw,
-  removedStraw,
+  // organicAmendment,
+  // fertilizer,
+  // pesticide,
+  // plantationMethod,
+  // waterSource,
+  // irrigationPractice,
+  // riceStubble,
+  // doStraw,
+  // removedStraw,
   handleAmendmentTypes,
-  amendmentUnit,
+  // amendmentUnit,
   handleAmendmentUnit,
+  token,
+  dbname,
+  lan_id,
+  user_id,
+  farmeruserID,
+  setIsLoading
 }) => {
-  // console.log('hisdata133331--', JSON.stringify(farmerData));
-
-  // const [selectedType, setSelectedType] = useState('organic_amendment_type');
+  const [masterData, setMasterData] = useState({
+      organicAmendment: [],
+      fertilizer: [],
+      pesticide: [],
+      amendmentUnit: [],
+      plantationMethod: [],
+      waterSource: [],
+      irrigationPractice: [],
+      riceStubble: [],
+      doStraw: [],
+      removedStraw: [],
+    });
+      useEffect(() => {
+        const fetchMasterData = async () => {
+          try {
+            setIsLoading(true)
+            const [response, amendmentUnitRes] = await Promise.all([
+              axiosGet(
+                ROUTES.GET.listMasterData_v2({
+                  search_key: '',
+                  categoryType: 'master_data',
+                }),
+                token,
+                {
+                  information: `${dbname},${lan_id},${user_id}`,
+                },
+              ),
+              axiosGet(
+                ROUTES.GET.ALL_UNIT({
+                  unit_type: 'product_unit',
+                  sub_type: '',
+                }),
+                token,
+                { information: `${dbname},${lan_id},${farmeruserID}` },
+              ),
+            ])
+            if (response?.status === 200) {
+              const data = response?.data?.data?.data || {};
+              const amendmentUnitdata = amendmentUnitRes?.data?.data?.rows || []
+              const mapRows = (item, labelKey = 'categoryName') =>
+                item?.map(data => ({
+                  value: data?.fid,
+                  label: data?.[labelKey],
+                })) || [];
+              setMasterData({
+                organicAmendment: mapRows(data.organic_amendment),
+                fertilizer: mapRows(data.fertilizer),
+                pesticide: mapRows(data.pesticide),
+                amendmentUnit: mapRows(amendmentUnitdata, "name"),
+                plantationMethod: mapRows(data.plantation_method),
+                waterSource: mapRows(data.water_source),
+                irrigationPractice: mapRows(data.irrigation_practice),
+                riceStubble: mapRows(
+                  data.after_harvest_what_do_you_do_with_rice_stubble,
+                ),
+                doStraw: mapRows(
+                  data.after_harvest_what_do_you_do_with_the_straw,
+                ),
+                removedStraw: mapRows(
+                  data.end_use_of_removed_straw,
+                ),
+              });
+            }
+            setIsLoading(false)
+          } catch (error) {
+            setIsLoading(false)
+            console.error('Error fetching master data:', error);
+          }
+        };
+        fetchMasterData();
+      }, [token, dbname, lan_id, user_id]);
   return (
     <View style={styles.container}>
       {/* 1. Farm/Produce Type */}
@@ -217,10 +293,10 @@ const FarmerCropData = ({
                   label={t('name')}
                   data={
                     selectedType === 'pesticide'
-                      ? pesticide
+                      ? masterData.pesticide
                       : selectedType === 'fertilizers'
-                      ? fertilizer
-                      : organicAmendment
+                        ? masterData.fertilizer
+                        : masterData.organicAmendment
                   }
                   onChange={handleAmendmentTypes}
                   val={farmerData.ferti_pesti_fid}
@@ -243,9 +319,9 @@ const FarmerCropData = ({
                 />
               </View>
 
-              <DropdownForm
+             <DropdownForm
                 label={t('select_unit_input')}
-                data={amendmentUnit}
+                data={masterData.amendmentUnit}
                 onChange={handleAmendmentUnit}
               />
 
@@ -345,7 +421,7 @@ const FarmerCropData = ({
 
             <DropdownForm
               label={t('plantation_method')}
-              data={plantationMethod}
+              data={masterData.plantationMethod}
               onChange={handleAddUserDataPlantationMethod}
               val={farmerData.plantation_method}
             />
@@ -367,7 +443,7 @@ const FarmerCropData = ({
 
             <DropdownForm
               label={t('water_source')}
-              data={waterSource}
+              data={masterData.waterSource}
               onChange={handleAddUserDataWaterSource}
               val={farmerData.water_source}
             />
@@ -380,7 +456,7 @@ const FarmerCropData = ({
 
             <DropdownForm
               label={t('irrigation_practice')}
-              data={irrigationPractice}
+              data={masterData.irrigationPractice}
               onChange={handleAddUserDataIrriPractice}
               val={farmerData.irri_practice}
             />
@@ -399,14 +475,14 @@ const FarmerCropData = ({
 
             <DropdownForm
               label={t('rice_stubble_after_harvest')}
-              data={riceStubble}
+              data={masterData.riceStubble}
               onChange={handleAddUserDataAfterHarvestRiceStubble}
               val={farmerData.after_harvest_rice_stubble}
             />
 
             <DropdownForm
               label={t('straw_after_harvest')}
-              data={doStraw}
+              data={masterData.doStraw}
               onChange={handleAddUserDataAfterHarvestStraw}
               val={farmerData.after_harvest_straw}
             />
@@ -425,7 +501,7 @@ const FarmerCropData = ({
 
             <DropdownForm
               label={t('end_usage_removed_straw')}
-              data={removedStraw}
+              data={masterData.removedStraw}
               onChange={handleAddUserDataEndUsgRmStraw}
               val={farmerData.end_usg_rm_straw}
             />

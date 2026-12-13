@@ -88,20 +88,20 @@ const ModernUserCard = ({
   const handleMenuPress = useCallback(
     menuKey => {
       onMenuPress(menuKey, {
-        farmeruserID: item.user_id,
-        user_plots: plotData,
-        userName: item.userName,
-        contactNumber: item.contactNumber,
+        farmeruserID: item?.id,
+        user_plots: item?.plotCount,
+        userName: item?.userName,
+        contactNumber: item?.contactNumber,
         profileImage,
-        gender: item.gender,
-        farmer_type: item.farmer_type,
+        // gender: item.gender,
+        // farmer_type: item.farmer_type,
       });
     },
     [onMenuPress, plotData, item, profileImage],
   );
 
   const handleCardPress = useCallback(() => {
-    onToggle(item.user_id);
+    onToggle(item.id);
     setState(prev => ({...prev, onPageLoad: true}));
   }, [item.user_id, onToggle, setState]);
 
@@ -159,7 +159,7 @@ const ModernUserCard = ({
           <View style={styles.cardActions}>
             <View style={styles.plotsBadge}>
               <Text style={styles.plotsCount}>
-                {item.user_plots?.length || 0}
+                {item.plotCount || 0}
               </Text>
               <Text style={styles.plotsLabel}>{t('plots')}</Text>
             </View>

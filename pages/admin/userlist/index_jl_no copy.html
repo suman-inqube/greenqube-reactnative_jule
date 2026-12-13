@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>West Bengal Mouza Finder</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f4f6f9;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    button {
+      padding: 12px 20px;
+      background: #087b45;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px 0;
+    }
+
+    button:disabled {
+      background: gray;
+      cursor: not-allowed;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #eef8f1;
+      border-radius: 8px;
+    }
+
+    .error {
+      color: red;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #eee;
+      padding: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h2>West Bengal Mouza Finder</h2>
+
+    <p>Find District, Block, Mouza, JL Number and Gram Panchayat using GPS coordinates.</p>
+
+    <button id="testBtn" onclick="testMouza()">
+      Test GPS Coordinates
+    </button>
+
+    <button onclick="getCurrentGPS()">
+      Get Current GPS
+    </button>
+
+    <div id="result" class="result">
+      Waiting for coordinates...
+    </div>
+
+    <h3>API Response</h3>
+    <pre id="output">Waiting...</pre>
+
+  </div>
+
+  <script>
+
+    const API_URL =
+      'https://nhpgw.wb.gov.in/gisserver/rest/services/WUA/mouza_realted_tables_new/FeatureServer/3/query';
+
+    async function findMouza(lat, lng) {
+
+      const output = document.getElementById('output');
+      const result = document.getElementById('result');
+      const button = document.getElementById('testBtn');
+
+      button.disabled = true;
+
+      output.textContent = 'Loading API...';
+      result.textContent = 'Searching Mouza...';
+
+      const params = new URLSearchParams({
+        geometry: `${lng},${lat}`,
+        geometryType: 'esriGeometryPoint',
+        inSR: '4326',
+        spatialRel: 'esriSpatialRelIntersects',
+
+        // Required fields only
+        outFields: 'district,block,mouza,pra_jl_no,grampanchyat',
+
+        returnGeometry: 'false',
+        outSR: '4326',
+        f: 'json'
+      });
+
+      try {
+
+        const response = await fetch(
+          `${API_URL}?${params.toString()}`
+        );
+
+        if (!response.ok) {
+          throw new Error(`HTTP Error: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        output.textContent = JSON.stringify(data, null, 2);
+
+        if (data.error) {
+          throw new Error(data.error.message || 'ArcGIS API error');
+        }
+
+        if (data.features && data.features.length > 0) {
+
+          const attributes = data.features[0].attributes;
+
+          result.innerHTML = `
+            <h3>Mouza Details</h3>
+
+            <p><b>District:</b> ${escapeHTML(attributes.district)}</p>
+
+            <p><b>Block:</b> ${escapeHTML(attributes.block)}</p>
+
+            <p><b>Gram Panchayat:</b> ${escapeHTML(attributes.grampanchyat)}</p>
+
+            <p><b>Mouza:</b> ${escapeHTML(attributes.mouza)}</p>
+
+            <p><b>JL Number:</b> ${escapeHTML(attributes.pra_jl_no)}</p>
+
+            <p><b>Latitude:</b> ${lat}</p>
+
+            <p><b>Longitude:</b> ${lng}</p>
+          `;
+
+        } else {
+
+          result.innerHTML = `
+            <p class="error">No Mouza record found for these coordinates.</p>
+          `;
+
+        }
+
+      } catch (error) {
+
+        result.innerHTML = `
+          <p class="error">ERROR: ${escapeHTML(error.message)}</p>
+        `;
+
+        output.textContent = error.stack || error.message;
+
+      } finally {
+
+        button.disabled = false;
+
+      }
+    }
+
+    // Test coordinates
+    async function testMouza() {
+
+      const lat = 22.290124;
+      const lng = 87.848999;
+
+      await findMouza(lat, lng);
+    }
+
+    // Get current GPS coordinates
+    function getCurrentGPS() {
+
+      if (!navigator.geolocation) {
+        alert('Geolocation is not supported by this browser.');
+        return;
+      }
+
+      document.getElementById('result').textContent =
+        'Getting current GPS location...';
+
+      navigator.geolocation.getCurrentPosition(
+
+        async (position) => {
+
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+
+          await findMouza(lat, lng);
+
+        },
+
+        (error) => {
+
+          document.getElementById('result').innerHTML =
+            `<p class="error">${escapeHTML(error.message)}</p>`;
+
+        },
+
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 0
+        }
+
+      );
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? 'N/A').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
+    }
+
+  </script>
+
+</body>
+</html>
